@@ -125,12 +125,14 @@ export default function Header() {
                 <Separator className="my-4" />
                 {user ? (
                   <div className="flex flex-col space-y-2">
-                    <Button variant="ghost" className="w-full justify-start gap-2" asChild>
-                      <Link href="/dashboard">
-                        <LayoutDashboard className="h-5 w-5" />
-                        <span>{t('nav.dashboard')}</span>
-                      </Link>
-                    </Button>
+                    {user.role !== 'admin' && (
+                      <Button variant="ghost" className="w-full justify-start gap-2" asChild>
+                        <Link href="/dashboard">
+                          <LayoutDashboard className="h-5 w-5" />
+                          <span>{t('nav.dashboard')}</span>
+                        </Link>
+                      </Button>
+                    )}
                     {user.role === 'admin' && (
                       <Button variant="ghost" className="w-full justify-start gap-2" asChild>
                         <Link href="/admin">
