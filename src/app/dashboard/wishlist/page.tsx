@@ -28,7 +28,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Accordion, AccordionContent, AccordionItem } from '@/components/ui/accordion';
 import * as AccordionPrimitive from "@radix-ui/react-accordion";
-import ProductGrid from '@/components/product-grid';
+import ProductCard from '@/components/product-card';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Trash2, Move, Loader2, MoreVertical, HeartCrack, ChevronDown } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
@@ -122,14 +122,33 @@ function WishlistAccordionItem({
                         <p className="text-muted-foreground mt-2">{t('dashboard.wishlist.empty.listDescription')}</p>
                     </div>
                 ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
                         {items.map(item => item.product && (
-                           <Card key={item.productId} className="relative group">
-                                <ProductGrid products={[item.product]} />
-                                <div className="absolute top-2 right-2 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                                    <Button variant="destructive" size="icon" className="h-8 w-8" onClick={() => onDeleteItem(list.id, item.productId)}>
-                                        <Trash2 className="h-4 w-4" />
-                                    </Button>
+                           <div key={item.productId} className="relative group">
+                                <ProductCard product={item.product} />
+                                <div className="absolute top-2 right-2 z-10 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <AlertDialog>
+                                        <AlertDialogTrigger asChild>
+                                            <Button variant="destructive" size="icon" className="h-8 w-8">
+                                                <Trash2 className="h-4 w-4" />
+                                            </Button>
+                                        </AlertDialogTrigger>
+                                        <AlertDialogContent>
+                                            <AlertDialogHeader>
+                                                <AlertDialogTitle>Remove from Wishlist?</AlertDialogTitle>
+                                                <AlertDialogDescription>
+                                                    Are you sure you want to remove this item from your wishlist?
+                                                </AlertDialogDescription>
+                                            </AlertDialogHeader>
+                                            <AlertDialogFooter>
+                                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                <AlertDialogAction onClick={() => onDeleteItem(list.id, item.productId)}>
+                                                    Remove
+                                                </AlertDialogAction>
+                                            </AlertDialogFooter>
+                                        </AlertDialogContent>
+                                    </AlertDialog>
+                                    
                                     {otherLists.length > 0 && (
                                         <DropdownMenu>
                                             <DropdownMenuTrigger asChild>
@@ -147,7 +166,7 @@ function WishlistAccordionItem({
                                         </DropdownMenu>
                                     )}
                                 </div>
-                            </Card>
+                            </div>
                         ))}
                     </div>
                 )}
