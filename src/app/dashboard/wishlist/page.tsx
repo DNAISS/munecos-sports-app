@@ -26,10 +26,11 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { Accordion, AccordionContent, AccordionItem } from '@/components/ui/accordion';
+import * as AccordionPrimitive from "@radix-ui/react-accordion";
 import ProductGrid from '@/components/product-grid';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Trash2, Move, Loader2, MoreVertical, HeartCrack } from 'lucide-react';
+import { Trash2, Move, Loader2, MoreVertical, HeartCrack, ChevronDown } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 
 function WishlistAccordionItem({
@@ -81,16 +82,17 @@ function WishlistAccordionItem({
 
     return (
          <AccordionItem value={list.id}>
-            <div className="flex items-center w-full">
-                <AccordionTrigger className="flex-1 hover:no-underline">
+            <AccordionPrimitive.Header className="flex w-full items-center">
+                <AccordionPrimitive.Trigger className="flex flex-1 cursor-pointer items-center justify-between py-4 pl-4 font-medium transition-all hover:underline [&[data-state=open]>svg]:rotate-180">
                     <div className="flex items-center gap-4 text-left">
                         <span className="text-lg font-semibold">{list.name}</span>
                         <span className="text-sm text-muted-foreground">({items.length} {t('dashboard.wishlist.items')})</span>
                     </div>
-                </AccordionTrigger>
+                    <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
+                </AccordionPrimitive.Trigger>
                  <AlertDialog>
                     <AlertDialogTrigger asChild>
-                        <Button variant="ghost" size="icon" className="shrink-0 mr-4 text-muted-foreground hover:text-destructive hover:bg-destructive/10">
+                        <Button variant="ghost" size="icon" className="shrink-0 mx-4 text-muted-foreground hover:text-destructive hover:bg-destructive/10">
                             <Trash2 className="h-4 w-4" />
                         </Button>
                     </AlertDialogTrigger>
@@ -107,7 +109,7 @@ function WishlistAccordionItem({
                         </AlertDialogFooter>
                     </AlertDialogContent>
                 </AlertDialog>
-            </div>
+            </AccordionPrimitive.Header>
             <AccordionContent>
                 {loading ? (
                     <div className="flex justify-center p-8">
