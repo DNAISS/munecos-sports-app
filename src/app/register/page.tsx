@@ -61,9 +61,25 @@ export default function RegisterPage() {
                     </span>
                 </Button>
               </div>
-               <div className="space-y-2">
+               <div className="relative space-y-2">
                 <Label htmlFor="confirm-password">{t('register.confirmPassword')}</Label>
                 <Input id="confirm-password" type={showPassword ? "text" : "password"} required />
+                <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="absolute bottom-1 right-1 h-7 w-7"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                  >
+                    {showPassword ? (
+                      <EyeOff className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
+                    <span className="sr-only">
+                      {showPassword ? t('register.hidePassword') : t('register.showPassword')}
+                    </span>
+                </Button>
               </div>
               <Button type="submit" className="w-full">
                 {t('register.button')}
