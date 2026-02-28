@@ -66,40 +66,38 @@ export default function AddressesPage() {
     resolver: zodResolver(addressSchema),
   });
 
-  const onSubmit = (data: AddressFormValues) => {
+  const onSubmit = async (data: AddressFormValues) => {
     if (!user || !firestore) return;
     setLoading(true);
 
     const addressesRef = collection(firestore, `users/${user.uid}/addresses`);
     const newAddressData = { ...data, userId: user.uid };
 
-    addDoc(addressesRef, newAddressData)
-      .then(() => {
-        toast({
-          title: t('dashboard.addresses.saved.title'),
-          description: t('dashboard.addresses.saved.description'),
-        });
-        reset();
-        setIsOpen(false);
-      })
-      .catch((error) => {
-        console.error("Error saving address: ", error);
-        const permissionError = new FirestorePermissionError({
-          path: addressesRef.path,
-          operation: 'create',
-          requestResourceData: newAddressData,
-        });
-        errorEmitter.emit('permission-error', permissionError);
-        
-        toast({
-          variant: "destructive",
-          title: t('dashboard.addresses.error.title'),
-          description: t('dashboard.addresses.error.description'),
-        });
-      })
-      .finally(() => {
-        setLoading(false);
+    try {
+      await addDoc(addressesRef, newAddressData);
+      toast({
+        title: t('dashboard.addresses.saved.title'),
+        description: t('dashboard.addresses.saved.description'),
       });
+      reset();
+      setIsOpen(false);
+    } catch (error) {
+      console.error("Error saving address: ", error);
+      const permissionError = new FirestorePermissionError({
+        path: addressesRef.path,
+        operation: 'create',
+        requestResourceData: newAddressData,
+      });
+      errorEmitter.emit('permission-error', permissionError);
+      
+      toast({
+        variant: "destructive",
+        title: t('dashboard.addresses.error.title'),
+        description: t('dashboard.addresses.error.description'),
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
