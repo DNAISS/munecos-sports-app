@@ -19,6 +19,8 @@ import type { Wishlist, WishlistItem, Product } from '@/lib/types';
 import { getProductById } from '@/lib/mock-data';
 import { useLanguage } from '@/hooks/use-language';
 import { useToast } from '@/hooks/use-toast';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -63,6 +65,13 @@ function WishlistAccordionItem({
                 };
             }).filter(item => item.product); // Filter out items where product is not found
             setItems(fetchedItems as (WishlistItem & { product: Product })[]);
+            setLoading(false);
+        }, (serverError) => {
+            const permissionError = new FirestorePermissionError({
+                path: `users/${user.uid}/wishlists/${list.id}/items`,
+                operation: 'list',
+            });
+            errorEmitter.emit('permission-error', permissionError);
             setLoading(false);
         });
         return () => unsubscribe();
@@ -164,8 +173,12 @@ export default function WishlistPage() {
                 const lists = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Wishlist));
                 setWishlists(lists);
                 setLoading(false);
-            }, (error) => {
-                console.error("Error fetching wishlists:", error);
+            }, (serverError) => {
+                const permissionError = new FirestorePermissionError({
+                    path: `users/${user.uid}/wishlists`,
+                    operation: 'list',
+                });
+                errorEmitter.emit('permission-error', permissionError);
                 setLoading(false);
             });
 
@@ -180,20 +193,27 @@ export default function WishlistPage() {
         if (!newListName.trim() || !user || !firestore) return;
 
         setIsCreating(true);
-        try {
-            await addDoc(collection(firestore, 'users', user.uid, 'wishlists'), {
-                name: newListName,
-                userId: user.uid,
-                createdAt: serverTimestamp()
-            });
+        const collectionRef = collection(firestore, 'users', user.uid, 'wishlists');
+        const data = {
+            name: newListName,
+            userId: user.uid,
+            createdAt: serverTimestamp()
+        };
+        addDoc(collectionRef, data)
+        .then(() => {
             toast({ title: t('dashboard.wishlist.created.title'), description: t('dashboard.wishlist.created.description').replace('{listName}', newListName) });
             setNewListName('');
-        } catch (error) {
-            console.error(error);
+        }).catch(serverError => {
+            const permissionError = new FirestorePermissionError({
+                path: collectionRef.path,
+                operation: 'create',
+                requestResourceData: data
+            });
+            errorEmitter.emit('permission-error', permissionError);
             toast({ variant: 'destructive', title: t('error.title'), description: t('dashboard.wishlist.error.create') });
-        } finally {
+        }).finally(() => {
             setIsCreating(false);
-        }
+        });
     };
     
     const handleDeleteList = async (listId: string) => {
@@ -210,7 +230,11 @@ export default function WishlistPage() {
             });
              toast({ title: t('dashboard.wishlist.deleted.title') });
         } catch (error) {
-            console.error(error);
+            const permissionError = new FirestorePermissionError({
+                path: `users/${user.uid}/wishlists/${listId}`,
+                operation: 'delete',
+            });
+            errorEmitter.emit('permission-error', permissionError);
             toast({ variant: 'destructive', title: t('error.title'), description: t('dashboard.wishlist.error.delete') });
         }
     };
@@ -220,27 +244,38 @@ export default function WishlistPage() {
         const fromRef = doc(firestore, 'users', user.uid, 'wishlists', fromListId, 'items', productId);
         const toRef = doc(firestore, 'users', user.uid, 'wishlists', toListId, 'items', productId);
         
-        try {
-            const batch = writeBatch(firestore);
-            batch.set(toRef, { addedAt: serverTimestamp() });
-            batch.delete(fromRef);
-            await batch.commit();
+        const batch = writeBatch(firestore);
+        batch.set(toRef, { addedAt: serverTimestamp() });
+        batch.delete(fromRef);
+        batch.commit()
+        .then(() => {
             toast({ title: t('dashboard.wishlist.move.success') });
-        } catch(error) {
-            console.error(error);
+        })
+        .catch(serverError => {
+            const permissionError = new FirestorePermissionError({
+                path: `batch write`,
+                operation: 'write',
+            });
+            errorEmitter.emit('permission-error', permissionError);
             toast({ variant: 'destructive', title: t('error.title'), description: t('dashboard.wishlist.error.move') });
-        }
+        });
     };
 
     const handleDeleteItem = async (listId: string, productId: string) => {
         if (!user || !firestore) return;
-        try {
-            await deleteDoc(doc(firestore, 'users', user.uid, 'wishlists', listId, 'items', productId));
+        const docRef = doc(firestore, 'users', user.uid, 'wishlists', listId, 'items', productId);
+        deleteDoc(docRef)
+        .then(() => {
             toast({ title: t('dashboard.wishlist.item.deleted') });
-        } catch (error) {
-            console.error(error);
+        })
+        .catch(serverError => {
+            const permissionError = new FirestorePermissionError({
+                path: docRef.path,
+                operation: 'delete',
+            });
+            errorEmitter.emit('permission-error', permissionError);
             toast({ variant: 'destructive', title: t('error.title'), description: t('dashboard.wishlist.error.item.delete') });
-        }
+        });
     };
 
     const openAccordionItem = useMemo(() => {
