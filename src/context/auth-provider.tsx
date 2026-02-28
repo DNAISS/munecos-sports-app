@@ -68,10 +68,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             className="text-primary animate-bounce"
           >
             <path d="m14.23 6.05 4.72 2.03-3.03 6.53-4.73-2.03 3.04-6.53Z" />
-            <path d="M5.22 17.29 2 15.26l3.03-6.53 4.73 2.03-4.54 6.53Z" />
+            <path d="m5.22 17.29 2 15.26l3.03-6.53 4.73 2.03-4.54 6.53Z" />
             <path d="m11.16 22-3.04-6.53 4.73-2.03 3.03 6.53-4.72 2.03Z" />
           </svg>
-          <p className="text-muted-foreground">Loading Muñecos Sports...</p>
         </div>
       </div>
     )

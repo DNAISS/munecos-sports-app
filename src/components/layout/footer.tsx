@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 
 export default function Footer() {
   const { t } = useLanguage();
-  const [year, setYear] = useState(new Date().getFullYear());
+  const [year, setYear] = useState<number>();
 
   useEffect(() => {
     setYear(new Date().getFullYear());
