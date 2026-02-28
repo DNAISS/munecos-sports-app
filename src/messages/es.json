@@ -16,8 +16,11 @@
   "login.email": "Correo Electrónico",
   "login.password": "Contraseña",
   "login.button": "Iniciar Sesión",
+  "login.button.loading": "Iniciando sesión...",
   "login.noAccount": "¿No tienes una cuenta?",
   "login.signUp": "Regístrate",
+  "login.error.emptyFields": "Por favor, rellena todos los campos.",
+  "login.error.notFound": "Cuenta no encontrada. Por favor, regístrate.",
   "register.title": "Crear una Cuenta",
   "register.subtitle": "Únete y consigue el mejor equipamiento deportivo.",
   "register.name": "Nombre Completo",
@@ -51,5 +54,7 @@
   "home.search.title": "Búsqueda Avanzada",
   "home.search.keywords": "Palabras clave...",
   "home.search.category": "Seleccionar Categoría",
-  "home.search.button": "Buscar"
+  "home.search.button": "Buscar",
+  "cart.added.title": "Añadido al carrito",
+  "cart.added.description": "{productName} ha sido añadido a tu carrito."
 }

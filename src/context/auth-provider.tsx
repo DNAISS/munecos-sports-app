@@ -2,13 +2,31 @@
 
 import { createContext, useState, useEffect, type ReactNode } from 'react';
 import type { User } from '@/lib/types';
-import { Skeleton } from '@/components/ui/skeleton';
+
+// Mock user "database"
+const mockUsers: Record<string, User> = {
+  'admin@munecos.com': {
+    uid: 'admin123',
+    email: 'admin@munecos.com',
+    displayName: 'Admin User',
+    photoURL: 'https://picsum.photos/seed/admin/100/100',
+    role: 'admin',
+  },
+  'customer@example.com': {
+    uid: 'customer456',
+    email: 'customer@example.com',
+    displayName: 'Customer Joe',
+    photoURL: 'https://picsum.photos/seed/customer/100/100',
+    role: 'customer',
+  },
+};
+
+type LoginResult = 'success' | 'not-found';
 
 interface AuthContextType {
   user: User | null;
   loading: boolean;
-  // Mock login/logout for demonstration
-  login: (role: 'customer' | 'admin') => void;
+  login: (credentials: { email: string }) => Promise<LoginResult>;
   logout: () => void;
 }
 
@@ -19,8 +37,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // In a real app, you'd use Firebase's onAuthStateChanged here.
-    // For now, we'll just simulate a loading state and no user.
+    // In a real app, you'd check for a session here.
     const timer = setTimeout(() => {
       setLoading(false);
     }, 1000);
@@ -28,19 +45,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => clearTimeout(timer);
   }, []);
 
-  const login = (role: 'customer' | 'admin') => {
+  const login = async (credentials: { email: string }): Promise<LoginResult> => {
     setLoading(true);
-    setTimeout(() => {
-      const mockUser: User = {
-        uid: role === 'admin' ? 'admin123' : 'customer456',
-        email: role === 'admin' ? 'admin@munecos.com' : 'customer@example.com',
-        displayName: role === 'admin' ? 'Admin User' : 'Customer Joe',
-        photoURL: 'https://picsum.photos/seed/avatar/100/100',
-        role,
-      };
-      setUser(mockUser);
-      setLoading(false);
-    }, 500);
+    return new Promise(resolve => {
+       setTimeout(() => {
+        const foundUser = mockUsers[credentials.email.toLowerCase()];
+        if (foundUser) {
+          setUser(foundUser);
+          resolve('success');
+        } else {
+          resolve('not-found');
+        }
+        setLoading(false);
+      }, 500);
+    });
   };
 
   const logout = () => {
@@ -51,7 +69,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }, 500);
   };
 
-  if (loading) {
+  if (loading && !user) {
     return (
       <div className="w-full h-screen flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
@@ -73,7 +91,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           </svg>
         </div>
       </div>
-    )
+    );
   }
 
   const value = { user, loading, login, logout };

@@ -1,9 +1,11 @@
 'use client';
 
 import { getProductById, getProducts } from '@/lib/mock-data';
-import { notFound, useParams } from 'next/navigation';
+import { notFound, useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { useLanguage } from '@/hooks/use-language';
+import { useAuth } from '@/hooks/use-auth';
+import { useToast } from '@/hooks/use-toast';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Button } from '@/components/ui/button';
 import { ShoppingCart } from 'lucide-react';
@@ -12,7 +14,10 @@ import { Separator } from '@/components/ui/separator';
 
 export default function ProductPage() {
   const params = useParams<{ id: string }>();
+  const router = useRouter();
   const { locale, t } = useLanguage();
+  const { user } = useAuth();
+  const { toast } = useToast();
   const product = getProductById(params.id);
 
   if (!product) {
@@ -24,6 +29,17 @@ export default function ProductPage() {
   const relatedProducts = getProducts()
     .filter((p) => p.category === product.category && p.id !== product.id)
     .slice(0, 4);
+
+  const handleAddToCart = () => {
+    if (!user) {
+      router.push('/login');
+    } else {
+      toast({
+        title: t('cart.added.title'),
+        description: t('cart.added.description').replace('{productName}', product.name[locale]),
+      });
+    }
+  };
 
   return (
     <div className="container mx-auto px-4 py-8 md:py-12">
@@ -57,7 +73,7 @@ export default function ProductPage() {
                 <p className="mt-2 text-muted-foreground">{product.description[locale]}</p>
             </div>
             
-            <Button size="lg" className="mt-8 w-full md:w-auto">
+            <Button size="lg" className="mt-8 w-full md:w-auto" onClick={handleAddToCart}>
               <ShoppingCart className="mr-2 h-5 w-5" />
               {t('product.addToCart')}
             </Button>

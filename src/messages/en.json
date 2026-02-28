@@ -16,8 +16,11 @@
   "login.email": "Email",
   "login.password": "Password",
   "login.button": "Log In",
+  "login.button.loading": "Logging in...",
   "login.noAccount": "Don't have an account?",
   "login.signUp": "Sign up",
+  "login.error.emptyFields": "Please fill in all fields.",
+  "login.error.notFound": "Account not found. Please sign up.",
   "register.title": "Create an Account",
   "register.subtitle": "Join us and get the best sports gear.",
   "register.name": "Full Name",
@@ -51,5 +54,7 @@
   "home.search.title": "Advanced Search",
   "home.search.keywords": "Keywords...",
   "home.search.category": "Select Category",
-  "home.search.button": "Search"
+  "home.search.button": "Search",
+  "cart.added.title": "Added to cart",
+  "cart.added.description": "{productName} has been added to your cart."
 }
