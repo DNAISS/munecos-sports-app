@@ -25,13 +25,17 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
 
   useEffect(() => {
-    if (!loading && !user) {
+    if (loading) return;
+
+    if (!user) {
       router.push('/login');
+    } else if (user.role === 'admin') {
+      router.push('/admin');
     }
   }, [user, loading, router]);
 
 
-  if (loading || !user) {
+  if (loading || !user || user.role === 'admin') {
     return (
       <div className="w-full h-screen flex items-center justify-center">
         <p>Loading dashboard...</p>
