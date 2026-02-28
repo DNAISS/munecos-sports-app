@@ -81,33 +81,33 @@ function WishlistAccordionItem({
 
     return (
          <AccordionItem value={list.id}>
-            <AccordionTrigger className="hover:no-underline">
-                <div className="flex items-center justify-between w-full">
-                    <div className="flex items-center gap-4">
+            <div className="flex items-center w-full">
+                <AccordionTrigger className="flex-1 hover:no-underline">
+                    <div className="flex items-center gap-4 text-left">
                         <span className="text-lg font-semibold">{list.name}</span>
                         <span className="text-sm text-muted-foreground">({items.length} {t('dashboard.wishlist.items')})</span>
                     </div>
-                     <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                            <Button variant="ghost" size="icon" className="mr-4 text-muted-foreground hover:text-destructive hover:bg-destructive/10">
-                                <Trash2 className="h-4 w-4" />
-                            </Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                            <AlertDialogHeader>
-                                <AlertDialogTitle>{t('dashboard.wishlist.deleteList.confirmTitle')}</AlertDialogTitle>
-                                <AlertDialogDescription>
-                                    {t('dashboard.wishlist.deleteList.confirmDescription').replace('{listName}', list.name)}
-                                </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                                <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
-                                <AlertDialogAction onClick={() => onDeleteList(list.id)} className="bg-destructive hover:bg-destructive/90">{t('common.delete')}</AlertDialogAction>
-                            </AlertDialogFooter>
-                        </AlertDialogContent>
-                    </AlertDialog>
-                </div>
-            </AccordionTrigger>
+                </AccordionTrigger>
+                 <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                        <Button variant="ghost" size="icon" className="shrink-0 mr-4 text-muted-foreground hover:text-destructive hover:bg-destructive/10">
+                            <Trash2 className="h-4 w-4" />
+                        </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                        <AlertDialogHeader>
+                            <AlertDialogTitle>{t('dashboard.wishlist.deleteList.confirmTitle')}</AlertDialogTitle>
+                            <AlertDialogDescription>
+                                {t('dashboard.wishlist.deleteList.confirmDescription').replace('{listName}', list.name)}
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                            <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
+                            <AlertDialogAction onClick={() => onDeleteList(list.id)} className="bg-destructive hover:bg-destructive/90">{t('common.delete')}</AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
+            </div>
             <AccordionContent>
                 {loading ? (
                     <div className="flex justify-center p-8">
