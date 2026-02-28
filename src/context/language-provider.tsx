@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useState, useEffect, type ReactNode } from 'react';
+import { createContext, useState, type ReactNode } from 'react';
 import enMessages from '@/messages/en.json';
 import esMessages from '@/messages/es.json';
 
@@ -21,13 +21,6 @@ const messagesMap = {
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [locale, setLocale] = useState<Locale>('en');
-
-  useEffect(() => {
-    const browserLang = navigator.language.split('-')[0];
-    if (browserLang === 'es') {
-      setLocale('es');
-    }
-  }, []);
 
   const value = {
     locale,
