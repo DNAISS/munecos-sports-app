@@ -1,3 +1,5 @@
+'use client';
+
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import LanguageSwitcher from "@/components/language-switcher";
 import { useLanguage } from "@/hooks/use-language";
