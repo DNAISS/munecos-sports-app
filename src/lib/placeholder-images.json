@@ -1,3 +1,52 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "product-1",
+      "description": "A person running in modern blue and yellow sneakers",
+      "imageUrl": "https://images.unsplash.com/photo-1460353581641-37baddab0fa2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxydW5uaW5nJTIwc2hvZXN8ZW58MHx8fHwxNzcyMjU0MTk2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "running shoes"
+    },
+    {
+      "id": "product-2",
+      "description": "A vibrant yellow basketball jersey with blue accents",
+      "imageUrl": "https://images.unsplash.com/photo-1646833018583-f5b60fb3efa4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxiYXNrZXRiYWxsJTIwamVyc2V5fGVufDB8fHx8MTc3MjI1OTAyM3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "basketball jersey"
+    },
+    {
+      "id": "product-3",
+      "description": "A sleek, professional soccer ball",
+      "imageUrl": "https://images.unsplash.com/photo-1616514169928-a1e40c6f791c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxzb2NjZXIlMjBiYWxsfGVufDB8fHx8MTc3MjE5MDY1N3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "soccer ball"
+    },
+    {
+      "id": "product-4",
+      "description": "A durable sports backpack in royal blue",
+      "imageUrl": "https://images.unsplash.com/photo-1733528353457-e657ca1aafc9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxzcG9ydHMlMjBiYWNrcGFja3xlbnwwfHx8fDE3NzIyNTkwMjN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "sports backpack"
+    },
+    {
+      "id": "product-5",
+      "description": "A set of high-performance tennis rackets",
+      "imageUrl": "https://images.unsplash.com/photo-1657704358775-ed705c7388d2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHx0ZW5uaXMlMjByYWNrZXRzfGVufDB8fHx8MTc3MjI1OTAyM3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "tennis rackets"
+    },
+    {
+      "id": "product-6",
+      "description": "A stylish baseball cap with a logo",
+      "imageUrl": "https://images.unsplash.com/photo-1570748092285-6203601e4bcb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxiYXNlYmFsbCUyMGNhcHxlbnwwfHx8fDE3NzIyNTkwMjN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "baseball cap"
+    },
+    {
+      "id": "product-7",
+      "description": "Comfortable yoga pants in black",
+      "imageUrl": "https://images.unsplash.com/photo-1579454563399-9da67b065830?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHx5b2dhJTIwcGFudHN8ZW58MHx8fHwxNzcyMjU5MDIzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "yoga pants"
+    },
+    {
+      "id": "product-8",
+      "description": "A digital sports watch with multiple functions",
+      "imageUrl": "https://images.unsplash.com/photo-1555041469-bd92a4a4d538?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxzcG9ydHMlMjB3YXRjaHxlbnwwfHx8fDE3NzIyNTkwMjR8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "sports watch"
+    }
+  ]
 }

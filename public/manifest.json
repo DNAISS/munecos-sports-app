@@ -1,0 +1,22 @@
+{
+  "name": "Muñecos Sports",
+  "short_name": "Muñecos",
+  "description": "The best sports gear, delivered to your door.",
+  "icons": [
+    {
+      "src": "/icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "theme_color": "#3254EF",
+  "background_color": "#F4F6FF",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait"
+}
