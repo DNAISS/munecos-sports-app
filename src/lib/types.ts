@@ -51,6 +51,7 @@ export interface Product {
   imageId: string; // From placeholder-images
   categoryId: string;
   sizes?: string[];
+  colors?: string[];
   isAvailable: boolean;
   createdAt: any; // Should be a Timestamp
 }

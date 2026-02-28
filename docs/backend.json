@@ -74,7 +74,8 @@
         "compareAtPrice": { "type": "number" },
         "images": { "type": "array", "items": { "type": "string", "format": "uri" } },
         "categoryId": { "type": "string" },
-        "sizes": { "type": "array", "items": { "type": "string" } },
+        "sizes": { "type": "array", "items": { "type": "string" }, "description": "Available sizes for the product (e.g., S, M, L, 9, 10, 11)." },
+        "colors": { "type": "array", "items": { "type": "string" }, "description": "Available colors for the product (e.g., Red, Blue, Black)." },
         "isAvailable": { "type": "boolean" },
         "createdAt": { "type": "string", "format": "date-time" }
       },
