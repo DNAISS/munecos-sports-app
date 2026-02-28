@@ -12,28 +12,38 @@ export function useUser() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (!auth || !firestore) {
+        // If firebase services are not available, stop loading.
+        setLoading(false);
+        return;
+    }
+
     const unsubscribe = onAuthStateChanged(auth, (authUser: FirebaseAuthUser | null) => {
       if (authUser) {
         const userDocRef = doc(firestore, `users/${authUser.uid}`);
         const unsubDoc = onSnapshot(userDocRef, (doc) => {
           if (doc.exists()) {
+            // If the user document exists, merge auth and firestore data
             const userData = doc.data() as User;
             setUser({
               ...authUser,
               ...userData,
             });
           } else {
-             setUser({
-              uid: authUser.uid,
-              email: authUser.email,
-              displayName: authUser.displayName,
-              photoURL: authUser.photoURL,
-            });
+            // If the user document doesn't exist, the user profile is incomplete.
+            // Treat them as not fully logged in by setting user to null.
+            console.error(`User document not found for UID: ${authUser.uid}`);
+            setUser(null);
           }
           setLoading(false);
+        }, (error) => {
+            console.error("Error in user document snapshot: ", error);
+            setUser(null);
+            setLoading(false);
         });
         return () => unsubDoc();
       } else {
+        // No authenticated user from Firebase Auth.
         setUser(null);
         setLoading(false);
       }
