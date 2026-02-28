@@ -1,7 +1,7 @@
 'use client';
 
 import { getProductById, getProducts } from '@/lib/mock-data';
-import { notFound } from 'next/navigation';
+import { notFound, useParams } from 'next/navigation';
 import Image from 'next/image';
 import { useLanguage } from '@/hooks/use-language';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
@@ -10,7 +10,8 @@ import { ShoppingCart } from 'lucide-react';
 import ProductGrid from '@/components/product-grid';
 import { Separator } from '@/components/ui/separator';
 
-export default function ProductPage({ params }: { params: { id: string } }) {
+export default function ProductPage() {
+  const params = useParams<{ id: string }>();
   const { locale, t } = useLanguage();
   const product = getProductById(params.id);
 
