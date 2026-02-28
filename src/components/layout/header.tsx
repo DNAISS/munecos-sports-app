@@ -55,7 +55,7 @@ export default function Header() {
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon">
                 <Menu className="h-6 w-6" />
-                <span className="sr-only">Toggle Menu</span>
+                <span className="sr-only">{t('nav.toggleMenu')}</span>
               </Button>
             </SheetTrigger>
             <SheetContent side="left" className="pr-0">
@@ -108,7 +108,7 @@ export default function Header() {
             <SheetContent side="right" className="w-[300px] flex flex-col">
               <SheetHeader>
                 <SheetTitle>
-                  {user ? `Welcome, ${user.displayName || 'User'}` : 'Menu'}
+                  {user ? `${t('nav.welcome')}, ${user.displayName || 'User'}` : t('nav.menu')}
                 </SheetTitle>
               </SheetHeader>
               <div className="flex-grow py-4">
