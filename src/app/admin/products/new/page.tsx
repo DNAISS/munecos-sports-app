@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -116,68 +117,78 @@ export default function NewProductPage() {
     setUploadProgress({});
 
     const files = Array.from(data.images);
-    const imageUrls: string[] = [];
-    
+    let imageUrls: string[] = [];
+
     try {
-        await Promise.all(
-            files.map(file => {
-                 const storageRef = ref(storage, `products/${Date.now()}_${file.name}`);
-                 const uploadTask = uploadBytesResumable(storageRef, file);
+      const uploadPromises = files.map(file => {
+        const storageRef = ref(storage, `products/${Date.now()}_${file.name}`);
+        const uploadTask = uploadBytesResumable(storageRef, file);
 
-                 return new Promise<void>((resolve, reject) => {
-                    uploadTask.on('state_changed',
-                        (snapshot) => {
-                            const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-                            setUploadProgress(prev => ({...prev, [file.name]: progress}));
-                        },
-                        (error) => {
-                            console.error("Upload failed:", error);
-                            reject(error);
-                        },
-                        async () => {
-                            const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
-                            imageUrls.push(downloadURL);
-                            resolve();
-                        }
-                    );
-                 });
-            })
-        );
-        
-        const productData = {
-          title: {
-            en: data.titleEn,
-            es: data.titleEs,
-          },
-          description: {
-            en: data.descriptionEn,
-            es: data.descriptionEs,
-          },
-          price: data.price,
-          compareAtPrice: data.compareAtPrice,
-          categoryId: data.categoryId,
-          images: imageUrls,
-          sizes: data.sizes,
-          colors: data.colors,
-          isAvailable: data.isAvailable,
-          createdAt: serverTimestamp(),
-        };
-        
-        const productsRef = collection(firestore, 'products');
+        return new Promise<string>((resolve, reject) => {
+           uploadTask.on('state_changed',
+               (snapshot) => {
+                   const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+                   setUploadProgress(prev => ({...prev, [file.name]: progress}));
+               },
+               (error) => {
+                   console.error("Upload failed:", error);
+                   reject(error);
+               },
+               async () => {
+                   const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+                   resolve(downloadURL);
+               }
+           );
+        });
+      });
+      
+      imageUrls = await Promise.all(uploadPromises);
 
-        await addDoc(productsRef, productData);
+    } catch(error) {
+        console.error("Image upload failed:", error);
+        toast({
+          variant: 'destructive',
+          title: 'Image Upload Failed',
+          description: 'An error occurred while uploading images. Please try again.',
+        });
+        setLoading(false);
+        return;
+    }
 
+    const productData = {
+      title: {
+        en: data.titleEn,
+        es: data.titleEs,
+      },
+      description: {
+        en: data.descriptionEn,
+        es: data.descriptionEs,
+      },
+      price: data.price,
+      compareAtPrice: data.compareAtPrice,
+      categoryId: data.categoryId,
+      images: imageUrls,
+      sizes: data.sizes,
+      colors: data.colors,
+      isAvailable: data.isAvailable,
+      createdAt: serverTimestamp(),
+    };
+    
+    const productsRef = collection(firestore, 'products');
+
+    addDoc(productsRef, productData)
+      .then(() => {
         toast({
           title: 'Product Created',
           description: `Product "${data.titleEn}" has been successfully created.`,
         });
         router.push('/admin/products');
-
-    } catch(error) {
-        console.error(error);
+      })
+      .catch((serverError) => {
         const permissionError = new FirestorePermissionError({
-          path: 'products',
+          path: productsRef.path,
           operation: 'create',
+          requestResourceData: productData,
         });
         errorEmitter.emit('permission-error', permissionError);
         toast({
@@ -185,10 +196,11 @@ export default function NewProductPage() {
           title: 'Error creating product',
           description: 'An error occurred. You may not have the required permissions.',
         });
-    } finally {
+      })
+      .finally(() => {
         setLoading(false);
         setUploadProgress({});
-    }
+      });
   };
 
   return (
@@ -327,3 +339,5 @@ export default function NewProductPage() {
     </form>
   );
 }
+
+    
