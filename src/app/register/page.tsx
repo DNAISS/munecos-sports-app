@@ -19,7 +19,7 @@ import Logo from "@/components/logo";
 import { Eye, EyeOff } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
-import { doc, setDoc } from "firebase/firestore";
+import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 import { useAuth, useFirestore } from "@/firebase";
 
 export default function RegisterPage() {
@@ -62,13 +62,18 @@ export default function RegisterPage() {
 
       await updateProfile(user, { displayName: fullName });
 
-      // Create a user document in Firestore
+      const nameParts = fullName.split(' ');
+      const firstName = nameParts[0] || '';
+      const lastName = nameParts.slice(1).join(' ') || '';
+
+      // Create a user document in Firestore according to schema
       await setDoc(doc(firestore, "users", user.uid), {
         uid: user.uid,
         email: user.email,
-        displayName: fullName,
-        photoURL: user.photoURL,
-        role: 'customer', // Assign a default role
+        firstName: firstName,
+        lastName: lastName,
+        role: 'client', // Use 'client' to match schema
+        createdAt: serverTimestamp(), // Add createdAt timestamp
       });
       
       toast({
