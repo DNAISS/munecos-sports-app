@@ -11,6 +11,7 @@ import { ShoppingCart } from 'lucide-react';
 import ProductGrid from '@/components/product-grid';
 import { Separator } from '@/components/ui/separator';
 import { useUser } from '@/firebase';
+import AddToWishlistButton from '@/components/add-to-wishlist-button';
 
 export default function ProductPage() {
   const params = useParams<{ id: string }>();
@@ -73,10 +74,13 @@ export default function ProductPage() {
                 <p className="mt-2 text-muted-foreground">{product.description[locale]}</p>
             </div>
             
-            <Button size="lg" className="mt-8 w-full md:w-auto" onClick={handleAddToCart}>
-              <ShoppingCart className="mr-2 h-5 w-5" />
-              {t('product.addToCart')}
-            </Button>
+            <div className="flex flex-col sm:flex-row gap-4 mt-8">
+              <Button size="lg" className="w-full md:w-auto" onClick={handleAddToCart}>
+                <ShoppingCart className="mr-2 h-5 w-5" />
+                {t('product.addToCart')}
+              </Button>
+              <AddToWishlistButton productId={product.id} variant="button" />
+            </div>
         </div>
       </div>
 

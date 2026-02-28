@@ -107,6 +107,27 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["userId", "items", "totalAmount", "status", "shippingAddress", "createdAt"]
+    },
+    "wishlist": {
+      "title": "Wishlist",
+      "description": "A user-created list of desired products.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "name": { "type": "string", "description": "The name of the wishlist." },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "createdAt"]
+    },
+    "wishlistItem": {
+      "title": "Wishlist Item",
+      "description": "A product within a user's wishlist. The document ID is the product ID.",
+      "type": "object",
+      "properties": {
+        "addedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["addedAt"]
     }
   },
   "auth": {
@@ -132,6 +153,14 @@
     "/orders/{orderId}": {
       "schema": { "$ref": "#/entities/order" },
       "description": "Stores all customer orders."
+    },
+    "/users/{userId}/wishlists/{wishlistId}": {
+      "schema": { "$ref": "#/entities/wishlist" },
+      "description": "Stores user-created wishlists."
+    },
+    "/users/{userId}/wishlists/{wishlistId}/items/{productId}": {
+      "schema": { "$ref": "#/entities/wishlistItem" },
+      "description": "The products within a specific wishlist. The document ID is the product ID."
     }
   }
 }

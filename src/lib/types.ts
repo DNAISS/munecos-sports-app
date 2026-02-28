@@ -73,7 +73,15 @@ export interface Order {
   createdAt: any; // Should be a Timestamp
 }
 
+export interface Wishlist {
+  id: string;
+  userId: string;
+  name: string;
+  createdAt: any; // Should be a Timestamp
+}
+
 export interface WishlistItem {
-  productId: string;
+  productId: string; // Corresponds to the document ID in the items subcollection
   addedAt: any; // Should be a Timestamp
+  product?: Product; // Optional: denormalized product data for UI
 }

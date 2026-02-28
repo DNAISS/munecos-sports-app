@@ -8,6 +8,7 @@ import { useLanguage } from '@/hooks/use-language';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { ShoppingCart } from 'lucide-react';
+import AddToWishlistButton from './add-to-wishlist-button';
 
 interface ProductCardProps {
   product: Product;
@@ -42,10 +43,13 @@ export default function ProductCard({ product }: ProductCardProps) {
         <p className="text-xl font-bold text-primary">
           {product.price.toLocaleString(locale, { style: 'currency', currency: product.currency })}
         </p>
-        <Button size="icon" variant="outline" className="border-primary text-primary hover:bg-primary hover:text-primary-foreground">
-          <ShoppingCart className="h-5 w-5" />
-          <span className="sr-only">{t('product.addToCart')}</span>
-        </Button>
+        <div className="flex gap-2">
+          <AddToWishlistButton productId={product.id} />
+          <Button size="icon" variant="outline" className="border-primary text-primary hover:bg-primary hover:text-primary-foreground">
+            <ShoppingCart className="h-5 w-5" />
+            <span className="sr-only">{t('product.addToCart')}</span>
+          </Button>
+        </div>
       </CardFooter>
     </Card>
   );
