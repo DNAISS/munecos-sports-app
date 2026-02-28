@@ -1,11 +1,10 @@
 // Your web app's Firebase configuration
 // For Firebase JS SDK v7.20.0 and later, measurementId is optional
 export const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_AUTH_DOMAIN",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_STORAGE_BUCKET",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID",
-  measurementId: "YOUR_MEASUREMENT_ID"
+  "projectId": "studio-7599596130-38b35",
+  "appId": "1:326017271933:web:d4a1ca7e195e11293a0914",
+  "apiKey": "AIzaSyBg6DFAyaNssLGlbJUXV2T3Hx7hMXteu38",
+  "authDomain": "studio-7599596130-38b35.firebaseapp.com",
+  "measurementId": "",
+  "messagingSenderId": "326017271933"
 };
