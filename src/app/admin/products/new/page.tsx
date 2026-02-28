@@ -5,12 +5,14 @@ import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useRouter } from 'next/navigation';
-import { useFirestore } from '@/firebase';
+import { useFirestore, useStorage } from '@/firebase';
 import { collection, addDoc, serverTimestamp, query, getDocs } from 'firebase/firestore';
+import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 import { useToast } from '@/hooks/use-toast';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 import type { Category } from '@/lib/types';
+import Image from 'next/image';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -22,6 +24,9 @@ import { Switch } from '@/components/ui/switch';
 import { TagInput } from '@/components/ui/tag-input';
 import { Loader2 } from 'lucide-react';
 import Link from 'next/link';
+import { Progress } from '@/components/ui/progress';
+
+const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 
 const formSchema = z.object({
   titleEn: z.string().min(1, 'English title is required'),
@@ -37,7 +42,10 @@ const formSchema = z.object({
     z.number().positive('Price must be a positive number').optional()
   ),
   categoryId: z.string().min(1, 'Category is required'),
-  images: z.string().min(1, 'At least one image URL is required'),
+  images: z
+    .instanceof(FileList)
+    .refine((files) => files.length > 0, 'At least one image is required.')
+    .refine((files) => Array.from(files).every(file => file.size <= MAX_FILE_SIZE), `Each file must be 5MB or less.`),
   sizes: z.array(z.string()).optional(),
   colors: z.array(z.string()).optional(),
   isAvailable: z.boolean().default(true),
@@ -48,9 +56,13 @@ type FormValues = z.infer<typeof formSchema>;
 export default function NewProductPage() {
   const router = useRouter();
   const firestore = useFirestore();
+  const storage = useStorage();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [categories, setCategories] = useState<Category[]>([]);
+  const [uploadProgress, setUploadProgress] = useState<Record<string, number>>({});
+  const [imagePreviews, setImagePreviews] = useState<string[]>([]);
+
 
   useEffect(() => {
     if (!firestore) return;
@@ -71,6 +83,7 @@ export default function NewProductPage() {
     register,
     handleSubmit,
     control,
+    watch,
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -80,56 +93,102 @@ export default function NewProductPage() {
       colors: [],
     },
   });
+  
+  const imageFiles = watch('images');
+
+  useEffect(() => {
+    if (imageFiles && imageFiles.length > 0) {
+      const newPreviews = Array.from(imageFiles).map(file => URL.createObjectURL(file));
+      setImagePreviews(newPreviews);
+      
+      // Cleanup function
+      return () => {
+        newPreviews.forEach(url => URL.revokeObjectURL(url));
+      }
+    } else {
+      setImagePreviews([]);
+    }
+  }, [imageFiles]);
 
   const onSubmit = async (data: FormValues) => {
-    if (!firestore) return;
+    if (!firestore || !storage) return;
     setLoading(true);
+    setUploadProgress({});
 
-    const productData = {
-      title: {
-        en: data.titleEn,
-        es: data.titleEs,
-      },
-      description: {
-        en: data.descriptionEn,
-        es: data.descriptionEs,
-      },
-      price: data.price,
-      compareAtPrice: data.compareAtPrice,
-      categoryId: data.categoryId,
-      images: data.images.split('\n').filter(url => url.trim() !== ''),
-      sizes: data.sizes,
-      colors: data.colors,
-      isAvailable: data.isAvailable,
-      createdAt: serverTimestamp(),
-    };
+    const files = Array.from(data.images);
+    const imageUrls: string[] = [];
     
-    const productsRef = collection(firestore, 'products');
+    try {
+        await Promise.all(
+            files.map(file => {
+                 const storageRef = ref(storage, `products/${Date.now()}_${file.name}`);
+                 const uploadTask = uploadBytesResumable(storageRef, file);
 
-    addDoc(productsRef, productData)
-      .then(() => {
+                 return new Promise<void>((resolve, reject) => {
+                    uploadTask.on('state_changed',
+                        (snapshot) => {
+                            const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+                            setUploadProgress(prev => ({...prev, [file.name]: progress}));
+                        },
+                        (error) => {
+                            console.error("Upload failed:", error);
+                            reject(error);
+                        },
+                        async () => {
+                            const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+                            imageUrls.push(downloadURL);
+                            resolve();
+                        }
+                    );
+                 });
+            })
+        );
+        
+        const productData = {
+          title: {
+            en: data.titleEn,
+            es: data.titleEs,
+          },
+          description: {
+            en: data.descriptionEn,
+            es: data.descriptionEs,
+          },
+          price: data.price,
+          compareAtPrice: data.compareAtPrice,
+          categoryId: data.categoryId,
+          images: imageUrls,
+          sizes: data.sizes,
+          colors: data.colors,
+          isAvailable: data.isAvailable,
+          createdAt: serverTimestamp(),
+        };
+        
+        const productsRef = collection(firestore, 'products');
+
+        await addDoc(productsRef, productData);
+
         toast({
           title: 'Product Created',
           description: `Product "${data.titleEn}" has been successfully created.`,
         });
         router.push('/admin/products');
-      })
-      .catch(serverError => {
+
+    } catch(error) {
+        console.error(error);
         const permissionError = new FirestorePermissionError({
-          path: productsRef.path,
+          path: 'products',
           operation: 'create',
-          requestResourceData: productData,
         });
         errorEmitter.emit('permission-error', permissionError);
         toast({
           variant: 'destructive',
           title: 'Error creating product',
-          description: 'You do not have permission to create products.',
+          description: 'An error occurred. You may not have the required permissions.',
         });
-      })
-      .finally(() => {
+    } finally {
         setLoading(false);
-      });
+        setUploadProgress({});
+    }
   };
 
   return (
@@ -197,11 +256,34 @@ export default function NewProductPage() {
                  {errors.categoryId && <p className="text-destructive text-sm mt-1">{errors.categoryId.message}</p>}
             </div>
              <div>
-                <Label htmlFor="images">Image URLs</Label>
-                <Textarea id="images" {...register('images')} placeholder="Enter one image URL per line" />
-                <p className="text-xs text-muted-foreground mt-1">Provide direct links to images, one URL on each line.</p>
+                <Label htmlFor="images">Product Images</Label>
+                <Input id="images" type="file" multiple accept="image/*" {...register('images')} disabled={loading} />
+                <p className="text-xs text-muted-foreground mt-1">Select one or more images (max 5MB each).</p>
                 {errors.images && <p className="text-destructive text-sm mt-1">{errors.images.message}</p>}
             </div>
+
+            {imagePreviews.length > 0 && (
+                <div className="space-y-2">
+                    <Label>Image Previews</Label>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                        {imagePreviews.map((preview, index) => {
+                            const fileName = imageFiles?.[index]?.name || '';
+                            const progress = uploadProgress[fileName];
+                            return (
+                                <div key={preview} className="relative aspect-square w-full">
+                                    <Image src={preview} alt={`preview ${index}`} fill className="rounded-md object-cover" />
+                                    {loading && progress !== undefined && (
+                                        <div className="absolute inset-0 bg-black/50 flex items-center justify-center rounded-md">
+                                            <Progress value={progress} className="h-2 w-4/5" />
+                                        </div>
+                                    )}
+                                </div>
+                            )
+                        })}
+                    </div>
+                </div>
+            )}
+
             <div>
                 <Label>Sizes</Label>
                 <Controller

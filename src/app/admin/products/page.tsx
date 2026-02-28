@@ -2,8 +2,9 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useFirestore } from "@/firebase";
-import { collection, query, onSnapshot, getDocs, doc } from 'firebase/firestore';
+import { collection, query, onSnapshot, getDocs } from 'firebase/firestore';
 import type { Product, Category } from "@/lib/types";
 
 import {
@@ -17,7 +18,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { PlusCircle, Loader2 } from "lucide-react";
+import { PlusCircle, Loader2, ImageIcon } from "lucide-react";
 import AiGenerator from "./ai-generator";
 
 export default function AdminProductsPage() {
@@ -80,6 +81,7 @@ export default function AdminProductsPage() {
             <Table>
               <TableHeader>
                 <TableRow>
+                  <TableHead>Image</TableHead>
                   <TableHead>Name</TableHead>
                   <TableHead>Category</TableHead>
                   <TableHead>Status</TableHead>
@@ -89,6 +91,21 @@ export default function AdminProductsPage() {
               <TableBody>
                 {products.map((product) => (
                   <TableRow key={product.id}>
+                    <TableCell>
+                        {product.images && product.images.length > 0 ? (
+                            <Image 
+                                src={product.images[0]} 
+                                alt={product.title.en} 
+                                width={40} 
+                                height={40}
+                                className="rounded-md object-cover aspect-square"
+                            />
+                        ) : (
+                            <div className="w-10 h-10 flex items-center justify-center bg-muted rounded-md">
+                                <ImageIcon className="w-5 h-5 text-muted-foreground" />
+                            </div>
+                        )}
+                    </TableCell>
                     <TableCell className="font-medium">{product.title.en}</TableCell>
                     <TableCell>
                       <Badge variant="outline">{categories.get(product.categoryId) || 'N/A'}</Badge>
