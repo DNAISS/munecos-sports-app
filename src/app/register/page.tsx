@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useLanguage } from "@/hooks/use-language";
+import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -15,10 +17,48 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Logo from "@/components/logo";
 import { Eye, EyeOff } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 export default function RegisterPage() {
   const { t } = useLanguage();
+  const router = useRouter();
+  const { toast } = useToast();
   const [showPassword, setShowPassword] = useState(false);
+  const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const handleRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+
+    if (!fullName || !email || !password || !confirmPassword) {
+      setError(t('register.error.emptyFields'));
+      setLoading(false);
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      setError(t('register.error.passwordsDoNotMatch'));
+      setLoading(false);
+      return;
+    }
+    
+    // Simulate API call for registration
+    setTimeout(() => {
+      toast({
+        title: t('register.success.title'),
+        description: t('register.success.description'),
+      });
+      router.push('/login');
+      setLoading(false);
+    }, 1000);
+  };
+
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-100 dark:bg-gray-900 p-4">
@@ -32,18 +72,45 @@ export default function RegisterPage() {
             <CardDescription>{t('register.subtitle')}</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="space-y-4">
+            <form onSubmit={handleRegister} className="space-y-4">
+              {error && (
+                <Alert variant="destructive">
+                  <AlertDescription>{error}</AlertDescription>
+                </Alert>
+              )}
               <div className="space-y-2">
                 <Label htmlFor="full-name">{t('register.name')}</Label>
-                <Input id="full-name" placeholder="John Doe" required />
+                <Input 
+                  id="full-name" 
+                  placeholder="John Doe" 
+                  required 
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  disabled={loading}
+                />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="email">{t('register.email')}</Label>
-                <Input id="email" type="email" placeholder="m@example.com" required />
+                <Input 
+                  id="email" 
+                  type="email" 
+                  placeholder="m@example.com" 
+                  required 
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  disabled={loading}
+                />
               </div>
               <div className="relative space-y-2">
                 <Label htmlFor="password">{t('register.password')}</Label>
-                <Input id="password" type={showPassword ? "text" : "password"} required />
+                <Input 
+                  id="password" 
+                  type={showPassword ? "text" : "password"} 
+                  required 
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  disabled={loading}
+                />
                 <Button
                     type="button"
                     variant="ghost"
@@ -63,7 +130,14 @@ export default function RegisterPage() {
               </div>
                <div className="relative space-y-2">
                 <Label htmlFor="confirm-password">{t('register.confirmPassword')}</Label>
-                <Input id="confirm-password" type={showPassword ? "text" : "password"} required />
+                <Input 
+                  id="confirm-password" 
+                  type={showPassword ? "text" : "password"} 
+                  required 
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  disabled={loading}
+                />
                 <Button
                     type="button"
                     variant="ghost"
@@ -81,10 +155,10 @@ export default function RegisterPage() {
                     </span>
                 </Button>
               </div>
-              <Button type="submit" className="w-full">
-                {t('register.button')}
+              <Button type="submit" className="w-full" disabled={loading}>
+                {loading ? t('register.button.loading') : t('register.button')}
               </Button>
-            </div>
+            </form>
             <div className="mt-4 text-center text-sm">
               {t('register.haveAccount')}{" "}
               <Link href="/login" className="underline font-semibold text-primary">
