@@ -17,7 +17,8 @@ import { Label } from "@/components/ui/label";
 import Logo from "@/components/logo";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { signInWithEmailAndPassword } from "firebase/auth";
-import { useAuth } from "@/firebase";
+import { doc, getDoc } from "firebase/firestore";
+import { useAuth, useFirestore } from "@/firebase";
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -29,6 +30,7 @@ export default function LoginPage() {
   const searchParams = useSearchParams();
   const redirectUrl = searchParams.get('redirect');
   const auth = useAuth();
+  const firestore = useFirestore();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -41,11 +43,21 @@ export default function LoginPage() {
 
     setLoading(true);
     try {
-      if (!auth) {
+      if (!auth || !firestore) {
         throw new Error("Auth service is not available.");
       }
-      await signInWithEmailAndPassword(auth, email, password);
-      router.push(redirectUrl || '/dashboard');
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      const user = userCredential.user;
+
+      const userDocRef = doc(firestore, 'users', user.uid);
+      const userDoc = await getDoc(userDocRef);
+
+      if (userDoc.exists() && userDoc.data().role === 'admin') {
+        router.push('/admin');
+      } else {
+        router.push(redirectUrl || '/dashboard');
+      }
+
     } catch (error: any) {
       if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
         setError(t('login.error.notFound'));

@@ -66,7 +66,7 @@ export default function RegisterPage() {
       const firstName = nameParts[0] || '';
       const lastName = nameParts.slice(1).join(' ') || '';
 
-      const userRole = email.toLowerCase() === 'dnaisocialstudio@gmail.com' ? 'admin' : 'client';
+      const userRole = email.trim().toLowerCase() === 'dnaisocialstudio@gmail.com' ? 'admin' : 'client';
 
       // Create a user document in Firestore according to schema
       await setDoc(doc(firestore, "users", user.uid), {
@@ -83,7 +83,11 @@ export default function RegisterPage() {
         description: t('register.success.description'),
       });
 
-      router.push(redirectUrl || '/dashboard');
+      if (userRole === 'admin') {
+        router.push('/admin');
+      } else {
+        router.push(redirectUrl || '/dashboard');
+      }
 
     } catch (error: any) {
        if (error.code === 'auth/email-already-in-use') {
