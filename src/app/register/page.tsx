@@ -66,14 +66,16 @@ export default function RegisterPage() {
       const firstName = nameParts[0] || '';
       const lastName = nameParts.slice(1).join(' ') || '';
 
+      const userRole = email.toLowerCase() === 'dnaisocialstudio@gmail.com' ? 'admin' : 'client';
+
       // Create a user document in Firestore according to schema
       await setDoc(doc(firestore, "users", user.uid), {
         uid: user.uid,
         email: user.email,
         firstName: firstName,
         lastName: lastName,
-        role: 'client', // Use 'client' to match schema
-        createdAt: serverTimestamp(), // Add createdAt timestamp
+        role: userRole,
+        createdAt: serverTimestamp(),
       });
       
       toast({
