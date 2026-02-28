@@ -4,10 +4,15 @@ import Link from 'next/link';
 import { Github, Twitter, Instagram } from 'lucide-react';
 import Logo from '@/components/logo';
 import { useLanguage } from '@/hooks/use-language';
+import { useEffect, useState } from 'react';
 
 export default function Footer() {
   const { t } = useLanguage();
-  const currentYear = new Date().getFullYear();
+  const [year, setYear] = useState(new Date().getFullYear());
+
+  useEffect(() => {
+    setYear(new Date().getFullYear());
+  }, []);
 
   return (
     <footer className="border-t bg-background">
@@ -16,7 +21,7 @@ export default function Footer() {
           <div className="flex flex-col items-center gap-2 md:items-start">
             <Logo />
             <p className="text-sm text-muted-foreground">
-              © {currentYear} Muñecos Sports. {t('footer.rights')}
+              © {year} Muñecos Sports. {t('footer.rights')}
             </p>
           </div>
           <div className="flex items-center gap-4">
