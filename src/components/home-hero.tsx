@@ -15,7 +15,7 @@ import { getCategories } from "@/lib/mock-data";
 import { useLanguage } from "@/hooks/use-language";
 
 export default function HomeHero() {
-  const { locale } = useLanguage();
+  const { locale, t } = useLanguage();
   const categories = getCategories();
   const heroImage = PlaceHolderImages.find((img) => img.id === "hero-main");
 
@@ -35,14 +35,13 @@ export default function HomeHero() {
         <div className="absolute inset-0 bg-black/60" />
         <div className="relative z-10 flex flex-col items-center justify-center h-full text-center p-4">
           <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight text-white drop-shadow-lg font-headline">
-            Your Ultimate Sports Gear
+            {t('home.hero.title')}
           </h1>
           <p className="mt-4 max-w-2xl text-lg md:text-xl text-gray-200 drop-shadow-md">
-            From the court to the field, find everything you need to up your
-            game. High-quality apparel, equipment, and accessories.
+            {t('home.hero.subtitle')}
           </p>
           <Button size="lg" className="mt-8">
-            Shop Now
+            {t('home.hero.cta')}
           </Button>
         </div>
       </section>
@@ -50,13 +49,13 @@ export default function HomeHero() {
       <section className="container mx-auto px-4 py-8 -mt-16 relative z-20">
         <div className="bg-card p-6 rounded-lg shadow-lg">
           <h3 className="text-xl font-semibold mb-4 text-card-foreground">
-            Advanced Search
+            {t('home.search.title')}
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <Input placeholder="Keywords..." className="md:col-span-2" />
+            <Input placeholder={t('home.search.keywords')} className="md:col-span-2" />
             <Select>
               <SelectTrigger>
-                <SelectValue placeholder="Select Category" />
+                <SelectValue placeholder={t('home.search.category')} />
               </SelectTrigger>
               <SelectContent>
                 {categories.map((category) => (
@@ -68,7 +67,7 @@ export default function HomeHero() {
             </Select>
             <Button>
               <Search className="mr-2 h-4 w-4" />
-              Search
+              {t('home.search.button')}
             </Button>
           </div>
         </div>

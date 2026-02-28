@@ -41,5 +41,13 @@
   "ai.generator.button": "Generate",
   "ai.generator.button.loading": "Generating...",
   "ai.generator.descriptionEn": "English Description",
-  "ai.generator.descriptionEs": "Spanish Description"
+  "ai.generator.descriptionEs": "Spanish Description",
+  "home.newArrivals": "New Arrivals",
+  "home.hero.title": "Your Ultimate Sports Gear",
+  "home.hero.subtitle": "From the court to the field, find everything you need to up your game. High-quality apparel, equipment, and accessories.",
+  "home.hero.cta": "Shop Now",
+  "home.search.title": "Advanced Search",
+  "home.search.keywords": "Keywords...",
+  "home.search.category": "Select Category",
+  "home.search.button": "Search"
 }

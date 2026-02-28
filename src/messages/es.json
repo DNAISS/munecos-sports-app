@@ -41,5 +41,13 @@
   "ai.generator.button": "Generar",
   "ai.generator.button.loading": "Generando...",
   "ai.generator.descriptionEn": "Descripción en Inglés",
-  "ai.generator.descriptionEs": "Descripción en Español"
+  "ai.generator.descriptionEs": "Descripción en Español",
+  "home.newArrivals": "Novedades",
+  "home.hero.title": "Tu Equipamiento Deportivo Definitivo",
+  "home.hero.subtitle": "Desde la cancha hasta el campo, encuentra todo lo que necesitas para mejorar tu juego. Ropa, equipamiento y accesorios de alta calidad.",
+  "home.hero.cta": "Comprar Ahora",
+  "home.search.title": "Búsqueda Avanzada",
+  "home.search.keywords": "Palabras clave...",
+  "home.search.category": "Seleccionar Categoría",
+  "home.search.button": "Buscar"
 }
