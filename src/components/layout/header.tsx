@@ -1,24 +1,42 @@
 "use client";
 
 import Link from 'next/link';
-import { Menu, ShoppingCart } from 'lucide-react';
+import { Menu, ShoppingCart, User, LogIn, LogOut, LayoutDashboard, ShieldCheck } from 'lucide-react';
 
 import { getCategories } from '@/lib/mock-data';
 import { useLanguage } from '@/hooks/use-language';
+import { useAuth } from '@/hooks/use-auth';
 import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-import UserNav from '@/components/user-nav';
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+  SheetFooter,
+} from '@/components/ui/sheet';
 import LanguageSwitcher from '@/components/language-switcher';
 import Logo from '../logo';
+import { Avatar, AvatarImage, AvatarFallback } from '../ui/avatar';
+import { Separator } from '../ui/separator';
 
 export default function Header() {
-  const { locale } = useLanguage();
+  const { locale, t } = useLanguage();
+  const { user, logout } = useAuth();
   const categories = getCategories();
 
   const navLinks = categories.map((cat) => ({
     href: `/category/${cat.id}`,
     label: cat.name[locale],
   }));
+
+  const getInitials = (name: string | null) => {
+    if (!name) return 'U';
+    return name
+      .split(' ')
+      .map((n) => n[0])
+      .join('');
+  };
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -69,14 +87,85 @@ export default function Header() {
 
         {/* Right actions */}
         <div className="flex items-center space-x-1 ml-auto">
-          <nav className="flex items-center space-x-1">
-            <Button variant="ghost" size="icon">
-              <ShoppingCart className="h-5 w-5" />
-              <span className="sr-only">Shopping Cart</span>
-            </Button>
-            <LanguageSwitcher />
-            <UserNav />
-          </nav>
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon">
+                <Menu className="h-6 w-6" />
+                <span className="sr-only">Open user menu</span>
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="right" className="w-[300px] flex flex-col">
+              <SheetHeader>
+                <SheetTitle>
+                  {user ? `Welcome, ${user.displayName || 'User'}` : 'Menu'}
+                </SheetTitle>
+              </SheetHeader>
+              <div className="flex-grow py-4">
+                <div className="flex flex-col space-y-2">
+                  <Button variant="ghost" className="justify-start gap-2">
+                    <ShoppingCart className="h-5 w-5" />
+                    <span>Shopping Cart</span>
+                  </Button>
+                  <div className="flex items-center justify-between px-3 py-2">
+                    <span className="text-sm font-medium">Language</span>
+                    <LanguageSwitcher />
+                  </div>
+                </div>
+                <Separator className="my-4" />
+                {user ? (
+                  <div className="flex flex-col space-y-2">
+                    <Button variant="ghost" className="w-full justify-start gap-2" asChild>
+                      <Link href="/dashboard">
+                        <LayoutDashboard className="h-5 w-5" />
+                        <span>{t('nav.dashboard')}</span>
+                      </Link>
+                    </Button>
+                    {user.role === 'admin' && (
+                      <Button variant="ghost" className="w-full justify-start gap-2" asChild>
+                        <Link href="/admin">
+                          <ShieldCheck className="h-5 w-5" />
+                          <span>{t('nav.admin')}</span>
+                        </Link>
+                      </Button>
+                    )}
+                    <Button variant="ghost" onClick={() => logout()} className="justify-start gap-2">
+                      <LogOut className="h-5 w-5" />
+                      <span>{t('nav.logout')}</span>
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="flex flex-col space-y-2">
+                    <Button variant="ghost" className="w-full justify-start gap-2" asChild>
+                      <Link href="/login">
+                        <LogIn className="h-5 w-5" />
+                        <span>{t('nav.login')}</span>
+                      </Link>
+                    </Button>
+                    <Button variant="default" className="w-full justify-start gap-2" asChild>
+                       <Link href="/register">
+                        <User className="h-5 w-5" />
+                        <span>{t('nav.register')}</span>
+                      </Link>
+                    </Button>
+                  </div>
+                )}
+              </div>
+              {user && (
+                <SheetFooter>
+                   <div className="flex items-center gap-3">
+                     <Avatar className="h-10 w-10">
+                       <AvatarImage src={user.photoURL || ''} alt={user.displayName || 'User'} />
+                       <AvatarFallback>{getInitials(user.displayName)}</AvatarFallback>
+                     </Avatar>
+                     <div className="flex flex-col text-left">
+                       <span className="text-sm font-semibold">{user.displayName}</span>
+                       <span className="text-xs text-muted-foreground">{user.email}</span>
+                     </div>
+                   </div>
+                </SheetFooter>
+              )}
+            </SheetContent>
+          </Sheet>
         </div>
       </div>
     </header>
