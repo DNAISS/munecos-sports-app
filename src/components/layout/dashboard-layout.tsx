@@ -1,5 +1,7 @@
 'use client';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { useEffect } from 'react';
 import {
   SidebarProvider,
   Sidebar,
@@ -11,14 +13,9 @@ import {
   SidebarInset,
   SidebarTrigger,
 } from '@/components/ui/sidebar';
-import { FileText, User, MapPin } from 'lucide-react';
+import { FileText, User, MapPin, Heart, Settings, LifeBuoy, Package } from 'lucide-react';
 import { useLanguage } from '@/hooks/use-language';
-import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import Logo from '../logo';
-import Link from 'next/link';
-import { Button } from '../ui/button';
-import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
 import { useUser } from '@/firebase';
 
 export function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -42,30 +39,14 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     );
   }
 
-  const getInitials = (name: string | null) => {
-    if (!name) return 'U';
-    return name
-      .split(' ')
-      .map((n) => n[0])
-      .join('');
-  };
-
   const menuItems = [
-    {
-      href: '/dashboard',
-      label: t('dashboard.nav.orders'),
-      icon: FileText,
-    },
-    {
-      href: '/dashboard/account',
-      label: t('dashboard.nav.account'),
-      icon: User,
-    },
-    {
-      href: '/dashboard/addresses',
-      label: t('dashboard.nav.addresses'),
-      icon: MapPin,
-    },
+    { href: '/dashboard', label: t('dashboard.nav.summary'), icon: Package },
+    { href: '/dashboard/orders', label: t('dashboard.nav.orderHistory'), icon: FileText },
+    { href: '/dashboard/wishlist', label: t('dashboard.nav.wishlist'), icon: Heart },
+    { href: '/dashboard/account', label: t('dashboard.nav.account'), icon: User },
+    { href: '/dashboard/addresses', label: t('dashboard.nav.addresses'), icon: MapPin },
+    { href: '/dashboard/preferences', label: t('dashboard.nav.preferences'), icon: Settings },
+    { href: '/dashboard/support', label: t('dashboard.nav.support'), icon: LifeBuoy },
   ];
 
   return (

@@ -1,25 +1,28 @@
-export interface User {
+import type { User as FirebaseUser } from 'firebase/auth';
+
+// Extending the base Firebase user with our custom fields
+export interface User extends Partial<FirebaseUser> {
   uid: string;
   email: string | null;
-  displayName: string | null;
-  photoURL: string | null;
-  role?: 'admin' | 'customer';
+  role?: 'client' | 'admin';
+  firstName?: string;
+  lastName?: string;
+  displayName?: string | null;
+  phone?: string;
+  photoURL?: string | null;
+  defaultAddressId?: string;
+  createdAt?: any; // Should be a Timestamp
 }
 
-export interface Product {
-  id: string;
-  name: {
-    en: string;
-    es: string;
-  };
-  description: {
-    en: string;
-    es: string;
-  };
-  price: number;
-  currency: string;
-  imageId: string;
-  category: string;
+export interface Address {
+  id?: string;
+  userId: string;
+  street: string;
+  city: string;
+  state: string;
+  zipCode: string;
+  country: string;
+  isDefault?: boolean;
 }
 
 export interface Category {
@@ -28,18 +31,49 @@ export interface Category {
     en: string;
     es: string;
   };
+  imageUrl?: string;
+  isActive: boolean;
+}
+
+export interface Product {
+  id: string;
+  title: {
+    en: string;
+    es: string;
+  };
+  description: {
+    en: string;
+    es: string;
+  };
+  price: number;
+  compareAtPrice?: number;
+  images: string[]; // URLs from Firebase Storage
+  imageId: string; // From placeholder-images
+  categoryId: string;
+  sizes?: string[];
+  isAvailable: boolean;
+  createdAt: any; // Should be a Timestamp
 }
 
 export interface Order {
-  id: string;
+  id?: string;
   userId: string;
   items: {
     productId: string;
     quantity: number;
     price: number;
+    size?: string;
+    title: { en: string; es: string }; // Denormalized for display
   }[];
-  total: number;
-  status: 'pending' | 'shipped' | 'delivered' | 'cancelled';
-  shippingAddress: any;
-  createdAt: Date;
+  totalAmount: number;
+  status: 'pending' | 'paid' | 'shipped' | 'delivered' | 'cancelled';
+  trackingNumber?: string;
+  shippingAddress: Address;
+  stripeSessionId?: string;
+  createdAt: any; // Should be a Timestamp
+}
+
+export interface WishlistItem {
+  productId: string;
+  addedAt: any; // Should be a Timestamp
 }

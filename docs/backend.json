@@ -1,55 +1,137 @@
 {
   "entities": {
-    "userProfile": {
-      "title": "User Profile",
-      "description": "Represents a user's profile information.",
+    "user": {
+      "title": "User",
+      "description": "Represents a user account and profile.",
       "type": "object",
       "properties": {
-        "uid": {
-          "type": "string",
-          "description": "The user's unique ID from Firebase Auth."
-        },
-        "email": {
-          "type": "string",
-          "format": "email",
-          "description": "The user's email address."
-        },
-        "displayName": {
-          "type": "string",
-          "description": "The user's display name."
-        },
-        "photoURL": {
-          "type": "string",
-          "format": "uri",
-          "description": "URL of the user's profile picture."
-        },
-        "role": {
-          "type": "string",
-          "enum": [
-            "admin",
-            "customer"
-          ],
-          "description": "The user's role."
-        }
+        "uid": { "type": "string", "description": "The user's unique ID from Firebase Auth." },
+        "email": { "type": "string", "format": "email", "description": "The user's email address." },
+        "role": { "type": "string", "enum": ["client", "admin"], "description": "The user's role." },
+        "firstName": { "type": "string", "description": "The user's first name." },
+        "lastName": { "type": "string", "description": "The user's last name." },
+        "phone": { "type": "string", "description": "The user's phone number." },
+        "defaultAddressId": { "type": "string", "description": "The ID of the user's default shipping address." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "The timestamp of when the user was created." }
       },
-      "required": [
-        "uid",
-        "email",
-        "role"
-      ]
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "address": {
+      "title": "Address",
+      "description": "Represents a user's shipping address.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "street": { "type": "string" },
+        "city": { "type": "string" },
+        "state": { "type": "string" },
+        "zipCode": { "type": "string" },
+        "country": { "type": "string" },
+        "isDefault": { "type": "boolean" }
+      },
+      "required": ["userId", "street", "city", "state", "zipCode", "country"]
+    },
+    "category": {
+      "title": "Category",
+      "description": "Represents a product category.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { 
+          "type": "object", 
+          "properties": {
+            "en": { "type": "string" },
+            "es": { "type": "string" }
+          }
+        },
+        "imageUrl": { "type": "string", "format": "uri" },
+        "isActive": { "type": "boolean" }
+      },
+      "required": ["name", "isActive"]
+    },
+    "product": {
+      "title": "Product",
+      "description": "Represents a product in the catalog.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { 
+          "type": "object", 
+          "properties": {
+            "en": { "type": "string" },
+            "es": { "type": "string" }
+          }
+        },
+        "description": { 
+          "type": "object", 
+          "properties": {
+            "en": { "type": "string" },
+            "es": { "type": "string" }
+          }
+        },
+        "price": { "type": "number" },
+        "compareAtPrice": { "type": "number" },
+        "images": { "type": "array", "items": { "type": "string", "format": "uri" } },
+        "categoryId": { "type": "string" },
+        "sizes": { "type": "array", "items": { "type": "string" } },
+        "isAvailable": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "price", "images", "categoryId", "isAvailable", "createdAt"]
+    },
+    "order": {
+      "title": "Order",
+      "description": "Represents a customer's order.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "productId": { "type": "string" },
+              "quantity": { "type": "number" },
+              "price": { "type": "number" },
+              "size": { "type": "string" }
+            }
+          }
+        },
+        "totalAmount": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "paid", "shipped", "delivered", "cancelled"] },
+        "trackingNumber": { "type": "string" },
+        "shippingAddress": { "type": "object" },
+        "stripeSessionId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "items", "totalAmount", "status", "shippingAddress", "createdAt"]
     }
   },
   "auth": {
-    "providers": [
-      "email"
-    ]
+    "providers": ["email"]
   },
   "firestore": {
     "/users/{userId}": {
-      "schema": {
-        "$ref": "#/entities/userProfile"
-      },
+      "schema": { "$ref": "#/entities/user" },
       "description": "Stores public profile information for each user."
+    },
+    "/users/{userId}/addresses/{addressId}": {
+      "schema": { "$ref": "#/entities/address" },
+      "description": "Stores shipping addresses for each user."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/category" },
+      "description": "Stores all product categories."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/product" },
+      "description": "Stores all available products."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/order" },
+      "description": "Stores all customer orders."
     }
   }
 }
