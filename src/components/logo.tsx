@@ -7,10 +7,9 @@ export default function Logo({ className }: { className?: string }) {
       <Image
         src="/321daa94-c304-4ba0-bd51-6dcc599ea3e5.png"
         alt="Muñecos Sports Logo"
-        width={24}
-        height={24}
+        width={38}
+        height={38}
       />
-      <span className="font-bold text-lg font-headline">Muñecos Sports</span>
     </div>
   );
 }
