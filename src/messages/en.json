@@ -8,6 +8,8 @@
   "nav.admin": "Admin Panel",
   "nav.search": "Search products...",
   "product.addToCart": "Add to Cart",
+  "product.description": "Description",
+  "product.relatedProducts": "Related Products",
   "footer.rights": "All rights reserved.",
   "login.title": "Welcome Back!",
   "login.subtitle": "Enter your credentials to access your account.",

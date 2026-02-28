@@ -8,6 +8,8 @@
   "nav.admin": "Panel de Admin",
   "nav.search": "Buscar productos...",
   "product.addToCart": "Añadir al Carrito",
+  "product.description": "Descripción",
+  "product.relatedProducts": "Productos Relacionados",
   "footer.rights": "Todos los derechos reservados.",
   "login.title": "¡Bienvenido de Nuevo!",
   "login.subtitle": "Ingresa tus credenciales para acceder a tu cuenta.",
