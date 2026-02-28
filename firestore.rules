@@ -19,13 +19,13 @@ service cloud.firestore {
     match /categories/{categoryId} {
       // Public can read, only admins can write
       allow read: if true;
-      allow write: if isAdmin();
+      allow create, update, delete: if isAdmin();
     }
 
     match /products/{productId} {
       // Public can read, only admins can write
       allow read: if true;
-      allow write: if isAdmin();
+      allow create, update, delete: if isAdmin();
     }
 
     match /orders/{orderId} {
