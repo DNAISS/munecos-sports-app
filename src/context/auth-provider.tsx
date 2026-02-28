@@ -34,12 +34,13 @@ export const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [initialLoad, setInitialLoad] = useState(true);
 
   useEffect(() => {
     // In a real app, you'd check for a session here.
     const timer = setTimeout(() => {
-      setLoading(false);
+      setInitialLoad(false);
     }, 1000);
 
     return () => clearTimeout(timer);
@@ -69,7 +70,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }, 500);
   };
 
-  if (loading && !user) {
+  if (initialLoad) {
     return (
       <div className="w-full h-screen flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
