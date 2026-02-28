@@ -2,10 +2,8 @@
 
 import Link from 'next/link';
 import { Menu, ShoppingCart, User, LogIn, LogOut, LayoutDashboard, ShieldCheck } from 'lucide-react';
-
 import { getCategories } from '@/lib/mock-data';
 import { useLanguage } from '@/hooks/use-language';
-import { useAuth } from '@/hooks/use-auth';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
@@ -19,11 +17,21 @@ import LanguageSwitcher from '@/components/language-switcher';
 import Logo from '../logo';
 import { Avatar, AvatarImage, AvatarFallback } from '../ui/avatar';
 import { Separator } from '../ui/separator';
+import { useUser } from '@/firebase';
+import { signOut, getAuth } from 'firebase/auth';
+import { useRouter } from 'next/navigation';
 
 export default function Header() {
   const { locale, t } = useLanguage();
-  const { user, logout } = useAuth();
+  const { user } = useUser();
   const categories = getCategories();
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    const auth = getAuth();
+    await signOut(auth);
+    router.push('/');
+  };
 
   const navLinks = categories.map((cat) => ({
     href: `/category/${cat.id}`,
@@ -40,12 +48,12 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="flex h-16 items-center px-4 sm:px-6 lg:px-8">
+      <div className="container flex h-16 items-center px-4 sm:px-6 lg:px-8">
         {/* Left part: mobile menu and logo */}
-        <div className="flex items-center">
+        <div className="flex items-center md:hidden">
           <Sheet>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="md:hidden">
+              <Button variant="ghost" size="icon">
                 <Menu className="h-6 w-6" />
                 <span className="sr-only">Toggle Menu</span>
               </Button>
@@ -67,7 +75,10 @@ export default function Header() {
               </div>
             </SheetContent>
           </Sheet>
-          <Link href="/" className="ml-4 md:ml-0">
+        </div>
+        
+        <div className="flex items-center">
+          <Link href="/">
             <Logo />
           </Link>
         </div>
@@ -128,7 +139,7 @@ export default function Header() {
                         </Link>
                       </Button>
                     )}
-                    <Button variant="ghost" onClick={() => logout()} className="justify-start gap-2">
+                    <Button variant="ghost" onClick={handleLogout} className="justify-start gap-2">
                       <LogOut className="h-5 w-5" />
                       <span>{t('nav.logout')}</span>
                     </Button>

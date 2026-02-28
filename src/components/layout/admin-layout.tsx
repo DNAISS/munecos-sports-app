@@ -14,14 +14,14 @@ import {
   SidebarTrigger,
 } from '@/components/ui/sidebar';
 import { Package, Shapes, ShoppingCart, BarChart, ShieldCheck } from 'lucide-react';
-import { useAuth } from '@/hooks/use-auth';
 import { useLanguage } from '@/hooks/use-language';
 import Logo from '../logo';
+import { useUser } from '@/firebase';
 
 export function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { t } = useLanguage();
-  const { user, loading } = useAuth();
+  const { user, loading } = useUser();
   const router = useRouter();
 
   useEffect(() => {

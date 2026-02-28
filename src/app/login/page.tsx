@@ -1,10 +1,8 @@
-
 "use client";
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useAuth } from "@/hooks/use-auth";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useLanguage } from "@/hooks/use-language";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,14 +16,19 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Logo from "@/components/logo";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { signInWithEmailAndPassword } from "firebase/auth";
+import { useAuth } from "@/firebase";
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
-  const { login, loading } = useAuth();
+  const [loading, setLoading] = useState(false);
   const { t } = useLanguage();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirectUrl = searchParams.get('redirect');
+  const auth = useAuth();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -36,17 +39,26 @@ export default function LoginPage() {
       return;
     }
 
-    const result = await login({ email });
-
-    if (result === 'success') {
-      router.push('/dashboard');
-    } else if (result === 'not-found') {
-      setError(t('login.error.notFound'));
+    setLoading(true);
+    try {
+      if (!auth) {
+        throw new Error("Auth service is not available.");
+      }
+      await signInWithEmailAndPassword(auth, email, password);
+      router.push(redirectUrl || '/dashboard');
+    } catch (error: any) {
+      if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
+        setError(t('login.error.notFound'));
+      } else {
+        setError(error.message);
+      }
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-100 dark:bg-gray-900 p-4">
+    <div className="container flex min-h-screen items-center justify-center bg-background p-4">
       <div className="w-full max-w-md">
         <Link href="/" className="flex justify-center mb-6">
           <Logo />
@@ -92,12 +104,9 @@ export default function LoginPage() {
             </form>
             <div className="mt-4 text-center text-sm">
               {t('login.noAccount')}{" "}
-              <Link href="/register" className="underline font-semibold text-primary">
+              <Link href={redirectUrl ? `/register?redirect=${redirectUrl}`: "/register"} className="underline font-semibold text-primary">
                 {t('login.signUp')}
               </Link>
-            </div>
-             <div className="mt-2 text-center text-sm text-muted-foreground">
-              (Use customer@example.com or admin@munecos.com)
             </div>
           </CardContent>
         </Card>

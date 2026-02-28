@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useLanguage } from "@/hooks/use-language";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
@@ -18,10 +18,15 @@ import { Label } from "@/components/ui/label";
 import Logo from "@/components/logo";
 import { Eye, EyeOff } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
+import { doc, setDoc } from "firebase/firestore";
+import { useAuth, useFirestore } from "@/firebase";
 
 export default function RegisterPage() {
   const { t } = useLanguage();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirectUrl = searchParams.get('redirect');
   const { toast } = useToast();
   const [showPassword, setShowPassword] = useState(false);
   const [fullName, setFullName] = useState('');
@@ -30,38 +35,63 @@ export default function RegisterPage() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const auth = useAuth();
+  const firestore = useFirestore();
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    setLoading(true);
 
     if (!fullName || !email || !password || !confirmPassword) {
       setError(t('register.error.emptyFields'));
-      setLoading(false);
       return;
     }
 
     if (password !== confirmPassword) {
       setError(t('register.error.passwordsDoNotMatch'));
-      setLoading(false);
       return;
     }
     
-    // Simulate API call for registration
-    setTimeout(() => {
+    setLoading(true);
+    try {
+      if (!auth || !firestore) {
+        throw new Error("Firebase services are not available.");
+      }
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      const user = userCredential.user;
+
+      await updateProfile(user, { displayName: fullName });
+
+      // Create a user document in Firestore
+      await setDoc(doc(firestore, "users", user.uid), {
+        uid: user.uid,
+        email: user.email,
+        displayName: fullName,
+        photoURL: user.photoURL,
+        role: 'customer', // Assign a default role
+      });
+      
       toast({
         title: t('register.success.title'),
         description: t('register.success.description'),
       });
-      router.push('/login');
-      setLoading(false);
-    }, 1000);
+
+      router.push(redirectUrl || '/dashboard');
+
+    } catch (error: any) {
+       if (error.code === 'auth/email-already-in-use') {
+        setError("This email is already registered. Please log in.");
+      } else {
+        setError(error.message);
+      }
+    } finally {
+        setLoading(false);
+    }
   };
 
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-100 dark:bg-gray-900 p-4">
+    <div className="container flex min-h-screen items-center justify-center bg-background p-4">
       <div className="w-full max-w-md">
         <Link href="/" className="flex justify-center mb-6">
           <Logo />

@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
-import { AuthProvider } from '@/context/auth-provider';
 import { LanguageProvider } from '@/context/language-provider';
 import { Toaster } from '@/components/ui/toaster';
 import Header from '@/components/layout/header';
 import Footer from '@/components/layout/footer';
+import { FirebaseProvider } from '@/firebase/provider';
+import { FirebaseErrorListener } from '@/components/FirebaseErrorListener';
 
 export const metadata: Metadata = {
   title: 'Muñecos Sports',
@@ -32,7 +33,7 @@ export default function RootLayout({
         />
       </head>
       <body className="font-body antialiased">
-        <AuthProvider>
+        <FirebaseProvider>
           <LanguageProvider>
             <div className="flex min-h-screen flex-col">
               <Header />
@@ -41,7 +42,8 @@ export default function RootLayout({
             </div>
             <Toaster />
           </LanguageProvider>
-        </AuthProvider>
+          <FirebaseErrorListener />
+        </FirebaseProvider>
       </body>
     </html>
   );

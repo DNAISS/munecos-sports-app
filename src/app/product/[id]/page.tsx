@@ -1,22 +1,22 @@
 'use client';
 
 import { getProductById, getProducts } from '@/lib/mock-data';
-import { notFound, useParams, useRouter } from 'next/navigation';
+import { notFound, useParams, useRouter, useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import { useLanguage } from '@/hooks/use-language';
-import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Button } from '@/components/ui/button';
 import { ShoppingCart } from 'lucide-react';
 import ProductGrid from '@/components/product-grid';
 import { Separator } from '@/components/ui/separator';
+import { useUser } from '@/firebase';
 
 export default function ProductPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
   const { locale, t } = useLanguage();
-  const { user } = useAuth();
+  const { user } = useUser();
   const { toast } = useToast();
   const product = getProductById(params.id);
 
@@ -32,7 +32,7 @@ export default function ProductPage() {
 
   const handleAddToCart = () => {
     if (!user) {
-      router.push('/login');
+      router.push(`/login?redirect=/product/${product.id}`);
     } else {
       toast({
         title: t('cart.added.title'),

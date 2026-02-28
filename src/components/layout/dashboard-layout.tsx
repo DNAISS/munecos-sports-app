@@ -12,7 +12,6 @@ import {
   SidebarTrigger,
 } from '@/components/ui/sidebar';
 import { FileText, User, MapPin } from 'lucide-react';
-import { useAuth } from '@/hooks/use-auth';
 import { useLanguage } from '@/hooks/use-language';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import Logo from '../logo';
@@ -20,11 +19,12 @@ import Link from 'next/link';
 import { Button } from '../ui/button';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
+import { useUser } from '@/firebase';
 
 export function DashboardLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { t } = useLanguage();
-  const { user, loading } = useAuth();
+  const { user, loading } = useUser();
   const router = useRouter();
 
   useEffect(() => {
