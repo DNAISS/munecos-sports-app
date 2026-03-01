@@ -174,7 +174,6 @@ export default function NewProductPage() {
           title: { en: data.titleEn, es: data.titleEs },
           description: { en: data.descriptionEn, es: data.descriptionEs },
           price: data.price,
-          compareAtPrice: data.compareAtPrice,
           categoryId: data.categoryId,
           images: imageUrls,
           sizes: data.sizes,
@@ -182,10 +181,15 @@ export default function NewProductPage() {
           isAvailable: data.isAvailable,
           createdAt: serverTimestamp(),
       };
+      
+      const finalProductData = {
+        ...productData,
+        ...(data.compareAtPrice && { compareAtPrice: data.compareAtPrice }),
+      };
 
       const productsRef = collection(firestore, 'products');
 
-      addDoc(productsRef, productData)
+      addDoc(productsRef, finalProductData)
           .then(() => {
               toast({
                   title: 'Product Created',
@@ -197,7 +201,7 @@ export default function NewProductPage() {
               const permissionError = new FirestorePermissionError({
                   path: productsRef.path,
                   operation: 'create',
-                  requestResourceData: productData,
+                  requestResourceData: finalProductData,
               });
               errorEmitter.emit('permission-error', permissionError);
               toast({
