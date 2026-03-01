@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -111,96 +110,106 @@ export default function NewProductPage() {
     }
   }, [imageFiles]);
 
-  const onSubmit = async (data: FormValues) => {
-    if (!firestore || !storage) return;
-    setLoading(true);
-    setUploadProgress({});
+  // Helper function to upload files to Firebase Storage
+  const uploadFiles = (files: File[]): Promise<string[]> => {
+      if (!storage) {
+          return Promise.reject("Firebase Storage is not initialized.");
+      }
 
-    const files = Array.from(data.images);
-    let imageUrls: string[] = [];
-
-    try {
       const uploadPromises = files.map(file => {
-        const storageRef = ref(storage, `products/${Date.now()}_${file.name}`);
-        const uploadTask = uploadBytesResumable(storageRef, file);
+          const storageRef = ref(storage, `products/${Date.now()}_${file.name}`);
+          const uploadTask = uploadBytesResumable(storageRef, file);
 
-        return new Promise<string>((resolve, reject) => {
-           uploadTask.on('state_changed',
-               (snapshot) => {
-                   const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-                   setUploadProgress(prev => ({...prev, [file.name]: progress}));
-               },
-               (error) => {
-                   console.error("Upload failed:", error);
-                   reject(error);
-               },
-               async () => {
-                   const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
-                   resolve(downloadURL);
-               }
-           );
-        });
+          return new Promise<string>((resolve, reject) => {
+              uploadTask.on('state_changed',
+                  (snapshot) => {
+                      const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+                      setUploadProgress(prev => ({ ...prev, [file.name]: progress }));
+                  },
+                  (error) => {
+                      console.error(`Upload failed for ${file.name}:`, error);
+                      reject(error);
+                  },
+                  async () => {
+                      try {
+                          const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+                          resolve(downloadURL);
+                      } catch (error) {
+                          console.error(`Failed to get download URL for ${file.name}:`, error);
+                          reject(error);
+                      }
+                  }
+              );
+          });
       });
+
+      return Promise.all(uploadPromises);
+  };
+
+
+  const onSubmit = async (data: FormValues) => {
+      if (!firestore) return;
+      setLoading(true);
+      setUploadProgress({});
+      let imageUrls: string[] = [];
+
+      // Step 1: Upload images to Firebase Storage
+      try {
+          const filesToUpload = Array.from(data.images);
+          imageUrls = await uploadFiles(filesToUpload);
+      } catch (error) {
+          console.error("An error occurred during image upload:", error);
+          toast({
+              variant: 'destructive',
+              title: 'Image Upload Failed',
+              description: 'You may not have permission to upload files. Please check console for details.',
+          });
+          setLoading(false);
+          setUploadProgress({});
+          return; // Stop the process if image upload fails
+      }
       
-      imageUrls = await Promise.all(uploadPromises);
+      // Step 2: If image upload is successful, create the product document in Firestore
+      const productData = {
+          title: { en: data.titleEn, es: data.titleEs },
+          description: { en: data.descriptionEn, es: data.descriptionEs },
+          price: data.price,
+          compareAtPrice: data.compareAtPrice,
+          categoryId: data.categoryId,
+          images: imageUrls,
+          sizes: data.sizes,
+          colors: data.colors,
+          isAvailable: data.isAvailable,
+          createdAt: serverTimestamp(),
+      };
 
-    } catch(error) {
-        console.error("Image upload failed:", error);
-        toast({
-          variant: 'destructive',
-          title: 'Image Upload Failed',
-          description: 'An error occurred while uploading images. Please try again.',
-        });
-        setLoading(false);
-        return;
-    }
+      const productsRef = collection(firestore, 'products');
 
-    const productData = {
-      title: {
-        en: data.titleEn,
-        es: data.titleEs,
-      },
-      description: {
-        en: data.descriptionEn,
-        es: data.descriptionEs,
-      },
-      price: data.price,
-      compareAtPrice: data.compareAtPrice,
-      categoryId: data.categoryId,
-      images: imageUrls,
-      sizes: data.sizes,
-      colors: data.colors,
-      isAvailable: data.isAvailable,
-      createdAt: serverTimestamp(),
-    };
-    
-    const productsRef = collection(firestore, 'products');
-
-    addDoc(productsRef, productData)
-      .then(() => {
-        toast({
-          title: 'Product Created',
-          description: `Product "${data.titleEn}" has been successfully created.`,
-        });
-        router.push('/admin/products');
-      })
-      .catch((serverError) => {
-        const permissionError = new FirestorePermissionError({
-          path: productsRef.path,
-          operation: 'create',
-          requestResourceData: productData,
-        });
-        errorEmitter.emit('permission-error', permissionError);
-        toast({
-          variant: 'destructive',
-          title: 'Error creating product',
-          description: 'An error occurred. You may not have the required permissions.',
-        });
-      })
-      .finally(() => {
-        setLoading(false);
-        setUploadProgress({});
-      });
+      addDoc(productsRef, productData)
+          .then(() => {
+              toast({
+                  title: 'Product Created',
+                  description: `Product "${data.titleEn}" has been successfully created.`,
+              });
+              router.push('/admin/products');
+          })
+          .catch((serverError) => {
+              const permissionError = new FirestorePermissionError({
+                  path: productsRef.path,
+                  operation: 'create',
+                  requestResourceData: productData,
+              });
+              errorEmitter.emit('permission-error', permissionError);
+              toast({
+                  variant: 'destructive',
+                  title: 'Error Creating Product',
+                  description: 'Could not save product to database. You may not have permissions.',
+              });
+          })
+          .finally(() => {
+              setLoading(false);
+              setUploadProgress({});
+          });
   };
 
   return (
@@ -339,5 +348,3 @@ export default function NewProductPage() {
     </form>
   );
 }
-
-    
