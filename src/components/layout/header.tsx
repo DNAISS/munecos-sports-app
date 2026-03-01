@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 import { Menu, ShoppingCart, User, LogIn, LogOut, LayoutDashboard, ShieldCheck } from 'lucide-react';
-import { getCategories } from '@/lib/mock-data';
 import { useLanguage } from '@/hooks/use-language';
 import { Button } from '@/components/ui/button';
 import {
@@ -17,18 +16,37 @@ import LanguageSwitcher from '@/components/language-switcher';
 import Logo from '../logo';
 import { Avatar, AvatarImage, AvatarFallback } from '../ui/avatar';
 import { Separator } from '../ui/separator';
-import { useUser } from '@/firebase';
+import { useUser, useFirestore } from '@/firebase';
 import { signOut, getAuth } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { useCart } from '@/hooks/use-cart';
 import { Badge } from '../ui/badge';
+import { useEffect, useState } from 'react';
+import type { Category } from '@/lib/types';
+import { collection, onSnapshot } from 'firebase/firestore';
 
 export default function Header() {
   const { locale, t } = useLanguage();
   const { user } = useUser();
   const { cartCount } = useCart();
-  const categories = getCategories();
+  const [categories, setCategories] = useState<Category[]>([]);
+  const firestore = useFirestore();
   const router = useRouter();
+
+  useEffect(() => {
+    if (!firestore) return;
+
+    const categoriesRef = collection(firestore, 'categories');
+    const unsubscribe = onSnapshot(categoriesRef, (snapshot) => {
+      const fetchedCategories: Category[] = [];
+      snapshot.forEach((doc) => {
+        fetchedCategories.push({ id: doc.id, ...doc.data() } as Category);
+      });
+      setCategories(fetchedCategories);
+    });
+
+    return () => unsubscribe();
+  }, [firestore]);
 
   const handleLogout = async () => {
     const auth = getAuth();

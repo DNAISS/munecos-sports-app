@@ -11,13 +11,33 @@ import {
 } from "@/components/ui/select";
 import { Search } from "lucide-react";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
-import { getCategories } from "@/lib/mock-data";
 import { useLanguage } from "@/hooks/use-language";
+import { useState, useEffect } from "react";
+import type { Category } from "@/lib/types";
+import { useFirestore } from "@/firebase";
+import { collection, onSnapshot } from "firebase/firestore";
 
 export default function HomeHero() {
   const { locale, t } = useLanguage();
-  const categories = getCategories();
+  const [categories, setCategories] = useState<Category[]>([]);
+  const firestore = useFirestore();
   const heroImage = PlaceHolderImages.find((img) => img.id === "hero-main");
+
+  useEffect(() => {
+    if (!firestore) return;
+    
+    const categoriesRef = collection(firestore, 'categories');
+    const unsubscribe = onSnapshot(categoriesRef, (snapshot) => {
+      const fetchedCategories: Category[] = [];
+      snapshot.forEach((doc) => {
+        fetchedCategories.push({ id: doc.id, ...doc.data() } as Category);
+      });
+      setCategories(fetchedCategories);
+    });
+
+    return () => unsubscribe();
+  }, [firestore]);
+
 
   return (
     <>
