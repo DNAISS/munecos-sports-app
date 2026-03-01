@@ -13,10 +13,10 @@ import {
   writeBatch,
   getDocs,
   orderBy,
-  runTransaction
+  runTransaction,
+  where
 } from 'firebase/firestore';
 import type { Wishlist, WishlistItem, Product } from '@/lib/types';
-import { getProductById } from '@/lib/mock-data';
 import { useLanguage } from '@/hooks/use-language';
 import { useToast } from '@/hooks/use-toast';
 import { errorEmitter } from '@/firebase/error-emitter';
@@ -47,26 +47,49 @@ function WishlistAccordionItem({
     onDeleteItem: (listId: string, productId: string) => void
 }) {
     const { t } = useLanguage();
-    const { user, loading: userLoading } = useUser();
+    const { user } = useUser();
     const firestore = useFirestore();
-    const [items, setItems] = useState<WishlistItem[]>([]);
+    const [items, setItems] = useState<(WishlistItem & { product: Product })[]>([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         if (!user || !firestore) return;
+        setLoading(true);
         const itemsRef = collection(firestore, 'users', user.uid, 'wishlists', list.id, 'items');
         const q = query(itemsRef, orderBy('addedAt', 'desc'));
-        const unsubscribe = onSnapshot(q, (snapshot) => {
-            const fetchedItems: WishlistItem[] = snapshot.docs.map(doc => {
-                const product = getProductById(doc.id);
+        
+        const unsubscribe = onSnapshot(q, async (snapshot) => {
+            const itemDocs = snapshot.docs;
+            if (itemDocs.length === 0) {
+                setItems([]);
+                setLoading(false);
+                return;
+            }
+            
+            const productIds = itemDocs.map(doc => doc.id);
+            const addedAtMap = new Map(itemDocs.map(doc => [doc.id, doc.data().addedAt]));
+
+            const productsRef = collection(firestore, 'products');
+            const productsQuery = query(productsRef, where('__name__', 'in', productIds));
+            
+            const productsSnapshot = await getDocs(productsQuery);
+            const productsMap = new Map<string, Product>();
+            productsSnapshot.forEach(doc => {
+                productsMap.set(doc.id, { id: doc.id, ...doc.data() } as Product);
+            });
+
+            const fetchedItems = productIds.map(id => {
+                const product = productsMap.get(id);
                 return {
-                    productId: doc.id,
-                    addedAt: doc.data().addedAt,
+                    productId: id,
+                    addedAt: addedAtMap.get(id),
                     product: product,
                 };
-            }).filter(item => item.product); // Filter out items where product is not found
-            setItems(fetchedItems as (WishlistItem & { product: Product })[]);
+            }).filter(item => item.product) as (WishlistItem & { product: Product })[];
+
+            setItems(fetchedItems);
             setLoading(false);
+
         }, (serverError) => {
             const permissionError = new FirestorePermissionError({
                 path: `users/${user.uid}/wishlists/${list.id}/items`,
@@ -75,6 +98,7 @@ function WishlistAccordionItem({
             errorEmitter.emit('permission-error', permissionError);
             setLoading(false);
         });
+
         return () => unsubscribe();
     }, [user, firestore, list.id]);
 
