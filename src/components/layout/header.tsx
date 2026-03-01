@@ -20,10 +20,13 @@ import { Separator } from '../ui/separator';
 import { useUser } from '@/firebase';
 import { signOut, getAuth } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
+import { useCart } from '@/hooks/use-cart';
+import { Badge } from '../ui/badge';
 
 export default function Header() {
   const { locale, t } = useLanguage();
   const { user } = useUser();
+  const { cartCount } = useCart();
   const categories = getCategories();
   const router = useRouter();
 
@@ -48,7 +51,7 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="flex h-16 items-center px-4 sm:px-6 lg:px-8">
+      <div className="container flex h-16 items-center px-4 sm:px-6 lg:px-8">
         {/* Left part: mobile menu and logo */}
         <div className="flex items-center md:hidden">
           <Sheet>
@@ -98,10 +101,21 @@ export default function Header() {
 
         {/* Right actions */}
         <div className="flex items-center space-x-1 ml-auto">
+          <Button asChild variant="ghost" size="icon" className="relative">
+            <Link href="/cart">
+                <ShoppingCart className="h-6 w-6" />
+                {cartCount > 0 && (
+                    <Badge variant="destructive" className="absolute -top-1 -right-1 h-5 w-5 justify-center rounded-full p-0">
+                        {cartCount}
+                    </Badge>
+                )}
+                <span className="sr-only">Shopping Cart</span>
+            </Link>
+          </Button>
           <Sheet>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon">
-                <Menu className="h-6 w-6" />
+                <User className="h-6 w-6" />
                 <span className="sr-only">Open user menu</span>
               </Button>
             </SheetTrigger>
@@ -113,9 +127,11 @@ export default function Header() {
               </SheetHeader>
               <div className="flex-grow py-4">
                 <div className="flex flex-col space-y-2">
-                  <Button variant="ghost" className="justify-start gap-2">
-                    <ShoppingCart className="h-5 w-5" />
-                    <span>Shopping Cart</span>
+                  <Button variant="ghost" className="justify-start gap-2" asChild>
+                    <Link href="/cart">
+                      <ShoppingCart className="h-5 w-5" />
+                      <span>Shopping Cart</span>
+                    </Link>
                   </Button>
                   <div className="flex items-center justify-between px-3 py-2">
                     <span className="text-sm font-medium">Language</span>

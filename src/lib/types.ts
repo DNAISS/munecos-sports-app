@@ -86,3 +86,16 @@ export interface WishlistItem {
   addedAt: any; // Should be a Timestamp
   product?: Product; // Optional: denormalized product data for UI
 }
+
+export interface CartItem {
+  id: string; // Document ID from the cart subcollection
+  userId: string;
+  productId: string;
+  quantity: number;
+  price: number;
+  title: { en: string; es: string };
+  image: string;
+  size?: string;
+  color?: string;
+  addedAt: any; // Timestamp
+}

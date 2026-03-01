@@ -46,5 +46,10 @@ service cloud.firestore {
       // Only the owner can manage their wishlist items
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }
+    
+    match /users/{userId}/cart/{cartItemId} {
+      // Only the owner can manage their own cart
+      allow read, write, delete: if request.auth != null && request.auth.uid == userId;
+    }
   }
 }

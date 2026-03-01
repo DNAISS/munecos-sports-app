@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useParams, useRouter, notFound } from 'next/navigation';
 import Image from 'next/image';
 import { useFirestore, useUser } from '@/firebase';
-import { doc, onSnapshot, collection, query, where, limit, getDocs } from 'firebase/firestore';
+import { doc, onSnapshot, collection, query, where, limit, getDocs, runTransaction, serverTimestamp } from 'firebase/firestore';
 import type { Product } from '@/lib/types';
 import { useLanguage } from '@/hooks/use-language';
 import { useToast } from '@/hooks/use-toast';
@@ -23,6 +23,8 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 import { Badge } from '@/components/ui/badge';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Label } from '@/components/ui/label';
 
 export default function ProductPage() {
   const params = useParams<{ id: string }>();
@@ -35,6 +37,10 @@ export default function ProductPage() {
   const [product, setProduct] = useState<Product | null>(null);
   const [relatedProducts, setRelatedProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isAddingToCart, setIsAddingToCart] = useState(false);
+  
+  const [selectedSize, setSelectedSize] = useState<string | undefined>();
+  const [selectedColor, setSelectedColor] = useState<string | undefined>();
 
   useEffect(() => {
     if (!firestore || !params.id) {
@@ -49,6 +55,13 @@ export default function ProductPage() {
       if (docSnap.exists()) {
         const productData = { id: docSnap.id, ...docSnap.data() } as Product;
         setProduct(productData);
+        // Pre-select first option if available
+        if (productData.sizes && productData.sizes.length > 0) {
+            setSelectedSize(productData.sizes[0]);
+        }
+        if (productData.colors && productData.colors.length > 0) {
+            setSelectedColor(productData.colors[0]);
+        }
       } else {
         console.log('No such document!');
         setProduct(null);
@@ -90,15 +103,70 @@ export default function ProductPage() {
 
   }, [firestore, product]);
 
-  const handleAddToCart = () => {
+  const handleAddToCart = async () => {
     if (!user) {
       router.push(`/login?redirect=/product/${product?.id}`);
-    } else if (product) {
-      toast({
-        title: t('cart.added.title'),
-        description: t('cart.added.description').replace('{productName}', product.title[locale]),
-      });
-      // Here you would typically add the product to the user's cart in Firestore
+      return;
+    }
+    if (!product || !firestore) return;
+    
+    if (product.sizes && product.sizes.length > 0 && !selectedSize) {
+        toast({ variant: 'destructive', title: "Selection required", description: "Please select a size." });
+        return;
+    }
+    if (product.colors && product.colors.length > 0 && !selectedColor) {
+        toast({ variant: 'destructive', title: "Selection required", description: "Please select a color." });
+        return;
+    }
+
+    setIsAddingToCart(true);
+
+    try {
+        await runTransaction(firestore, async (transaction) => {
+            const cartRef = collection(firestore, `users/${user.uid}/cart`);
+            
+            let q = query(cartRef, where('productId', '==', product.id));
+            if (selectedSize) {
+                q = query(q, where('size', '==', selectedSize));
+            }
+            if (selectedColor) {
+                q = query(q, where('color', '==', selectedColor));
+            }
+            
+            const existingCartItems = await getDocs(q);
+
+            if (existingCartItems.empty) {
+                 // Add new item
+                const newCartItemRef = doc(cartRef);
+                transaction.set(newCartItemRef, {
+                    userId: user.uid,
+                    productId: product.id,
+                    quantity: 1,
+                    price: product.price,
+                    title: product.title,
+                    image: product.images[0] || '',
+                    size: selectedSize,
+                    color: selectedColor,
+                    addedAt: serverTimestamp(),
+                });
+            } else {
+                // Update quantity
+                const itemDoc = existingCartItems.docs[0];
+                const newQuantity = itemDoc.data().quantity + 1;
+                transaction.update(itemDoc.ref, { quantity: newQuantity });
+            }
+        });
+        
+        toast({
+            title: t('cart.added.title'),
+            description: t('cart.added.description').replace('{productName}', product.title[locale]),
+        });
+
+    } catch (error) {
+        console.error("Add to cart transaction failed: ", error);
+        toast({ variant: 'destructive', title: t('error.title'), description: t('error.generic')});
+    } finally {
+        setIsAddingToCart(false);
     }
   };
   
@@ -128,7 +196,6 @@ export default function ProductPage() {
   }
 
   if (!product) {
-    // notFound() is called in useEffect, this is a fallback.
     return null;
   }
 
@@ -199,25 +266,35 @@ export default function ProductPage() {
             {product.sizes && product.sizes.length > 0 && (
                 <div className="mt-6">
                     <h3 className="text-sm font-medium text-muted-foreground">Sizes</h3>
-                    <div className="flex flex-wrap gap-2 mt-2">
-                        {product.sizes.map(size => <Badge key={size} variant="outline">{size}</Badge>)}
-                    </div>
+                    <RadioGroup value={selectedSize} onValueChange={setSelectedSize} className="flex flex-wrap gap-2 mt-2">
+                        {product.sizes.map(size => (
+                           <Label key={size} htmlFor={`size-${size}`} className={`border rounded-md px-4 py-2 cursor-pointer ${selectedSize === size ? 'bg-primary text-primary-foreground border-primary' : 'bg-transparent'}`}>
+                                <RadioGroupItem value={size} id={`size-${size}`} className="sr-only" />
+                                {size}
+                            </Label>
+                        ))}
+                    </RadioGroup>
                 </div>
             )}
 
             {product.colors && product.colors.length > 0 && (
                 <div className="mt-6">
                     <h3 className="text-sm font-medium text-muted-foreground">Colors</h3>
-                    <div className="flex flex-wrap gap-2 mt-2">
-                        {product.colors.map(color => <Badge key={color} variant="outline">{color}</Badge>)}
-                    </div>
+                    <RadioGroup value={selectedColor} onValueChange={setSelectedColor} className="flex flex-wrap gap-2 mt-2">
+                        {product.colors.map(color => (
+                            <Label key={color} htmlFor={`color-${color}`} className={`border rounded-md px-4 py-2 cursor-pointer ${selectedColor === color ? 'bg-primary text-primary-foreground border-primary' : 'bg-transparent'}`}>
+                                <RadioGroupItem value={color} id={`color-${color}`} className="sr-only" />
+                                {color}
+                            </Label>
+                        ))}
+                    </RadioGroup>
                 </div>
             )}
             
             <div className="flex flex-col sm:flex-row gap-4 mt-8">
-              <Button size="lg" className="w-full md:w-auto" onClick={handleAddToCart} disabled={!product.isAvailable}>
+              <Button size="lg" className="w-full md:w-auto" onClick={handleAddToCart} disabled={!product.isAvailable || isAddingToCart}>
                 <ShoppingCart className="mr-2 h-5 w-5" />
-                {product.isAvailable ? t('product.addToCart') : 'Unavailable'}
+                {isAddingToCart ? "Adding..." : (product.isAvailable ? t('product.addToCart') : 'Unavailable')}
               </Button>
               <AddToWishlistButton productId={product.id} variant="button" />
             </div>
