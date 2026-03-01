@@ -119,21 +119,15 @@ export default function Header() {
 
         {/* Right actions */}
         <div className="flex items-center space-x-1 ml-auto">
-          <Button asChild variant="ghost" size="icon" className="relative">
-            <Link href="/cart">
-                <ShoppingCart className="h-6 w-6" />
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon" className="relative">
+                <User className="h-6 w-6" />
                 {cartCount > 0 && (
                     <Badge variant="destructive" className="absolute -top-1 -right-1 h-5 w-5 justify-center rounded-full p-0">
                         {cartCount}
                     </Badge>
                 )}
-                <span className="sr-only">Shopping Cart</span>
-            </Link>
-          </Button>
-          <Sheet>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="icon">
-                <User className="h-6 w-6" />
                 <span className="sr-only">Open user menu</span>
               </Button>
             </SheetTrigger>
