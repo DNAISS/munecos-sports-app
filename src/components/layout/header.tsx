@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import Link from 'next/link';
 import { Menu, ShoppingCart, User, LogIn, LogOut, LayoutDashboard, ShieldCheck } from 'lucide-react';
@@ -10,7 +10,7 @@ import {
   SheetHeader,
   SheetTitle,
   SheetTrigger,
-  SheetClose
+  SheetClose,
 } from '@/components/ui/sheet';
 import {
   DropdownMenu,
