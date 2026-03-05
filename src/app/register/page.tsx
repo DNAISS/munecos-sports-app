@@ -66,7 +66,8 @@ export default function RegisterPage() {
       const firstName = nameParts[0] || '';
       const lastName = nameParts.slice(1).join(' ') || '';
 
-      const userRole = email.trim().toLowerCase() === 'dnaisocialstudio@gmail.com' ? 'admin' : 'client';
+      const adminEmails = ['dnaisocialstudio@gmail.com', 'danielsteve1817@gmail.com'];
+      const userRole = adminEmails.includes(email.trim().toLowerCase()) ? 'admin' : 'client';
 
       // Create a user document in Firestore according to schema
       await setDoc(doc(firestore, "users", user.uid), {
