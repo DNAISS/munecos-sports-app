@@ -6,6 +6,8 @@ import Image from "next/image";
 import { useFirestore } from "@/firebase";
 import { collection, query, onSnapshot, getDocs } from 'firebase/firestore';
 import type { Product, Category } from "@/lib/types";
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 import {
   Table,
@@ -52,7 +54,11 @@ export default function AdminProductsPage() {
             setProducts(fetchedProducts);
             setLoading(false);
         }, (error) => {
-            console.error("Error fetching products: ", error);
+            const permissionError = new FirestorePermissionError({
+                path: 'products',
+                operation: 'list',
+            });
+            errorEmitter.emit('permission-error', permissionError);
             setLoading(false);
         });
         return () => unsubscribe();

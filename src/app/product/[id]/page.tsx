@@ -8,6 +8,8 @@ import { doc, onSnapshot, collection, query, where, limit, getDocs, runTransacti
 import type { Product } from '@/lib/types';
 import { useLanguage } from '@/hooks/use-language';
 import { useToast } from '@/hooks/use-toast';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 import { Button } from '@/components/ui/button';
 import { ShoppingCart } from 'lucide-react';
@@ -69,7 +71,11 @@ export default function ProductPage() {
       }
       setLoading(false);
     }, (error) => {
-      console.error("Error fetching product:", error);
+      const permissionError = new FirestorePermissionError({
+        path: productRef.path,
+        operation: 'get',
+      });
+      errorEmitter.emit('permission-error', permissionError);
       setLoading(false);
     });
 

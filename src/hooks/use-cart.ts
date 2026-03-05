@@ -3,6 +3,8 @@ import { useState, useEffect } from 'react';
 import { useUser, useFirestore } from '@/firebase';
 import { collection, query, onSnapshot, orderBy } from 'firebase/firestore';
 import type { CartItem } from '@/lib/types';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 export function useCart() {
   const { user } = useUser();
@@ -24,7 +26,11 @@ export function useCart() {
         setCartItems(items);
         setLoading(false);
       }, (error) => {
-        console.error("Error fetching cart items:", error);
+        const permissionError = new FirestorePermissionError({
+            path: `users/${user.uid}/cart`,
+            operation: 'list',
+        });
+        errorEmitter.emit('permission-error', permissionError);
         setLoading(false);
       });
 

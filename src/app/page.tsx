@@ -8,6 +8,8 @@ import ProductGrid from '@/components/product-grid';
 import HomeHero from '@/components/home-hero';
 import { useLanguage } from '@/hooks/use-language';
 import { Skeleton } from '@/components/ui/skeleton';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 export default function Home() {
   const { t } = useLanguage();
@@ -35,7 +37,11 @@ export default function Home() {
         setLoading(false);
       },
       (error) => {
-        console.error('Error fetching new arrivals: ', error);
+        const permissionError = new FirestorePermissionError({
+          path: 'products',
+          operation: 'list',
+        });
+        errorEmitter.emit('permission-error', permissionError);
         setLoading(false);
       }
     );

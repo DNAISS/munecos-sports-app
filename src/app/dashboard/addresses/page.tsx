@@ -4,6 +4,8 @@ import { useState, useEffect } from "react";
 import { useUser, useFirestore } from "@/firebase";
 import { collection, query, onSnapshot } from 'firebase/firestore';
 import type { Address } from "@/lib/types";
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -40,7 +42,11 @@ export default function AddressesPage() {
         setAddresses(userAddresses);
         setLoading(false);
       }, (error) => {
-        console.error("Error fetching addresses:", error);
+        const permissionError = new FirestorePermissionError({
+            path: `users/${user.uid}/addresses`,
+            operation: 'list',
+        });
+        errorEmitter.emit('permission-error', permissionError);
         setLoading(false);
       });
 

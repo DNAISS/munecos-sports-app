@@ -4,6 +4,8 @@ import { onAuthStateChanged, type User as FirebaseAuthUser } from 'firebase/auth
 import { doc, onSnapshot } from 'firebase/firestore';
 import { useAuth, useFirestore } from '../provider';
 import type { User } from '@/lib/types';
+import { errorEmitter } from '../error-emitter';
+import { FirestorePermissionError } from '../errors';
 
 export function useUser() {
   const auth = useAuth();
@@ -37,7 +39,11 @@ export function useUser() {
           }
           setLoading(false);
         }, (error) => {
-            console.error("Error in user document snapshot: ", error);
+            const permissionError = new FirestorePermissionError({
+                path: userDocRef.path,
+                operation: 'get',
+            });
+            errorEmitter.emit('permission-error', permissionError);
             setUser(null);
             setLoading(false);
         });

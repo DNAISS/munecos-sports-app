@@ -52,7 +52,6 @@ export default function AdminCategoriesPage() {
       setCategories(fetchedCategories);
       setLoading(false);
     }, (error) => {
-      console.error("Error fetching categories: ", error);
       const permissionError = new FirestorePermissionError({
           path: `categories`,
           operation: 'list',
