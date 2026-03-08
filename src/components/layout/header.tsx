@@ -79,10 +79,9 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container relative flex h-16 items-center px-4 sm:px-6 lg:px-8">
+      <div className="flex h-16 w-full items-center justify-between px-4 sm:px-8 lg:px-12">
         
-        {/* Left Section */}
-        <div className="flex items-center">
+        <div className="flex flex-1 items-center justify-start">
           <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="md:hidden mr-2">
@@ -164,8 +163,7 @@ export default function Header() {
           </Link>
         </div>
 
-        {/* Center Section: Desktop Navigation */}
-        <nav className="absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 md:flex items-center space-x-6 text-sm font-medium">
+        <nav className="hidden md:flex items-center justify-center space-x-6 text-sm font-medium">
           {navLinks.map((link) => (
             <Link
               key={link.href}
@@ -177,8 +175,7 @@ export default function Header() {
           ))}
         </nav>
         
-        {/* Right Section: Actions */}
-        <div className="flex items-center justify-end space-x-2 ml-auto">
+        <div className="flex flex-1 items-center justify-end space-x-2">
            <div className="hidden md:block">
             <LanguageSwitcher />
            </div>
