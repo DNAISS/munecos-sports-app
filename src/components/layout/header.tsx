@@ -79,111 +79,106 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex h-16 items-center px-4 sm:px-6 lg:px-8">
+      <div className="container flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
         
-        {/* Mobile Menu */}
-        <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
-          <SheetTrigger asChild>
-            <Button variant="ghost" size="icon" className="md:hidden">
-              <Menu className="h-6 w-6" />
-              <span className="sr-only">{t('nav.toggleMenu')}</span>
-            </Button>
-          </SheetTrigger>
-          <SheetContent side="left" className="flex w-[300px] flex-col pr-0">
-             <SheetHeader className="p-4 text-left border-b">
-              <SheetTitle>
-                <Logo />
-              </SheetTitle>
-            </SheetHeader>
-            <div className="flex-grow space-y-4 overflow-y-auto p-4">
-               <div className="flex flex-col space-y-2">
-                  {navLinks.map((link) => (
-                    <SheetClose key={link.href} asChild>
-                      <Link
-                          href={link.href}
-                          className="py-2 rounded-md text-foreground transition-colors hover:text-primary font-medium"
-                      >
-                          {link.label}
-                      </Link>
-                    </SheetClose>
-                  ))}
-              </div>
-              <Separator />
-               <div className="flex flex-col space-y-2">
-                {user ? (
-                  <>
-                    <SheetClose asChild>
-                        <Link href={user.role === 'admin' ? '/admin' : '/dashboard'} className="flex items-center gap-3 rounded-md py-2 text-foreground transition-colors hover:text-primary font-medium">
-                            <Avatar className="h-8 w-8">
-                                <AvatarImage src={user.photoURL || ''} alt={user.displayName || 'User'} />
-                                <AvatarFallback>{getInitials(user.displayName)}</AvatarFallback>
-                            </Avatar>
-                            <span>{user.displayName}</span>
+        {/* Left Section */}
+        <div className="flex items-center">
+          <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon" className="md:hidden mr-2">
+                <Menu className="h-6 w-6" />
+                <span className="sr-only">{t('nav.toggleMenu')}</span>
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="flex w-[300px] flex-col p-0">
+               <SheetHeader className="p-4 text-left border-b">
+                <SheetTitle>
+                  <Logo />
+                </SheetTitle>
+              </SheetHeader>
+              <div className="flex-grow space-y-4 overflow-y-auto p-4">
+                 <div className="flex flex-col space-y-2">
+                    {navLinks.map((link) => (
+                      <SheetClose key={link.href} asChild>
+                        <Link
+                            href={link.href}
+                            className="py-2 rounded-md text-foreground transition-colors hover:text-primary font-medium"
+                        >
+                            {link.label}
                         </Link>
-                    </SheetClose>
-                    <SheetClose asChild>
-                        <Button variant="ghost" onClick={handleLogout} className="justify-start gap-2">
-                            <LogOut className="h-5 w-5" />
-                            <span>{t('nav.logout')}</span>
+                      </SheetClose>
+                    ))}
+                </div>
+                <Separator />
+                 <div className="flex flex-col space-y-2">
+                  {user ? (
+                    <>
+                      <SheetClose asChild>
+                          <Link href={user.role === 'admin' ? '/admin' : '/dashboard'} className="flex items-center gap-3 rounded-md py-2 text-foreground transition-colors hover:text-primary font-medium">
+                              <Avatar className="h-8 w-8">
+                                  <AvatarImage src={user.photoURL || ''} alt={user.displayName || 'User'} />
+                                  <AvatarFallback>{getInitials(user.displayName)}</AvatarFallback>
+                              </Avatar>
+                              <span>{user.displayName}</span>
+                          </Link>
+                      </SheetClose>
+                      <SheetClose asChild>
+                          <Button variant="ghost" onClick={handleLogout} className="justify-start gap-2">
+                              <LogOut className="h-5 w-5" />
+                              <span>{t('nav.logout')}</span>
+                          </Button>
+                      </SheetClose>
+                    </>
+                  ) : (
+                    <>
+                      <SheetClose asChild>
+                        <Button variant="ghost" className="w-full justify-start gap-2" asChild>
+                          <Link href="/login">
+                            <LogIn className="h-5 w-5" />
+                            <span>{t('nav.login')}</span>
+                          </Link>
                         </Button>
-                    </SheetClose>
-                  </>
-                ) : (
-                  <>
-                    <SheetClose asChild>
-                      <Button variant="ghost" className="w-full justify-start gap-2" asChild>
-                        <Link href="/login">
-                          <LogIn className="h-5 w-5" />
-                          <span>{t('nav.login')}</span>
+                      </SheetClose>
+                      <SheetClose asChild>
+                        <Button variant="default" className="w-full justify-start gap-2" asChild>
+                        <Link href="/register">
+                            <User className="h-5 w-5" />
+                            <span>{t('nav.register')}</span>
                         </Link>
-                      </Button>
-                    </SheetClose>
-                    <SheetClose asChild>
-                      <Button variant="default" className="w-full justify-start gap-2" asChild>
-                      <Link href="/register">
-                          <User className="h-5 w-5" />
-                          <span>{t('nav.register')}</span>
-                      </Link>
-                      </Button>
-                    </SheetClose>
-                  </>
-                )}
+                        </Button>
+                      </SheetClose>
+                    </>
+                  )}
+                </div>
+                <Separator />
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-medium text-muted-foreground">{t('dashboard.preferences.language')}</span>
+                  <LanguageSwitcher />
+                </div>
               </div>
-              <Separator />
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-medium text-muted-foreground">{t('dashboard.preferences.language')}</span>
-                <LanguageSwitcher />
-              </div>
-            </div>
-          </SheetContent>
-        </Sheet>
-        
-        {/* Desktop Header */}
-        <div className="flex items-center gap-6 flex-1">
-          <Link href="/" className="hidden md:block">
+            </SheetContent>
+          </Sheet>
+          
+          <Link href="/">
             <Logo />
           </Link>
-           <nav className="hidden md:flex items-center space-x-6 text-sm font-medium">
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="transition-colors hover:text-primary"
-              >
-                {link.label}
-              </Link>
-            ))}
-          </nav>
         </div>
 
-        {/* Centered Logo on Mobile */}
-        <div className="flex-1 flex justify-center md:hidden">
-            <Link href="/">
-                <Logo />
+        {/* Center Section: Desktop Navigation */}
+        <nav className="hidden md:flex items-center space-x-6 text-sm font-medium">
+          {navLinks.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className="transition-colors hover:text-primary"
+            >
+              {link.label}
             </Link>
-        </div>
+          ))}
+        </nav>
         
-        <div className="flex items-center justify-end space-x-2 flex-1">
+        {/* Right Section: Actions */}
+        <div className="flex items-center justify-end space-x-2">
            <div className="hidden md:block">
             <LanguageSwitcher />
            </div>
@@ -200,8 +195,8 @@ export default function Header() {
             </Link>
           </Button>
 
-          {user ? (
-             <div className="hidden md:block">
+          <div className="hidden md:block">
+            {user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className="relative h-9 w-9 rounded-full">
@@ -243,17 +238,17 @@ export default function Header() {
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
-            </div>
-          ) : (
-             <div className="hidden md:flex items-center gap-2">
+            ) : (
+              <div className="flex items-center gap-2">
                 <Button variant="ghost" asChild>
                   <Link href="/login">{t('nav.login')}</Link>
                 </Button>
                 <Button asChild>
                   <Link href="/register">{t('nav.register')}</Link>
                 </Button>
-            </div>
-          )}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </header>
